@@ -99,9 +99,12 @@ export default function App({
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get('lang');
       const parsed = parseRoute(window.location.pathname);
-      if ((qLang === 'bm' || qLang === 'en') && qLang !== parsed.lang) {
-        const target = buildPath(parsed.route, qLang, window.location.hash || undefined);
-        setLang(qLang);
+      const targetLang: Lang = qLang === 'bm' || qLang === 'en' ? qLang : parsed.lang;
+      const canonicalPath = buildPath(parsed.route, targetLang);
+      const currentPath = window.location.pathname;
+      if (targetLang !== parsed.lang || currentPath !== canonicalPath) {
+        const target = buildPath(parsed.route, targetLang, window.location.hash || undefined);
+        setLang(targetLang);
         setRoute(parsed.route);
         window.history.replaceState(null, '', target);
       }

@@ -42,7 +42,7 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (norm === '/bm/about') {
     return { lang: 'bm', route: 'about' };
   }
-  if (norm === '/bm/treatments/braces') {
+  if (norm === '/bm/treatments/braces' || norm === '/bm/braces') {
     return { lang: 'bm', route: 'braces' };
   }
   if (norm.startsWith('/bm/')) {
@@ -51,7 +51,7 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (norm === '/about') {
     return { lang: 'en', route: 'about' };
   }
-  if (norm === '/treatments/braces') {
+  if (norm === '/treatments/braces' || norm === '/braces') {
     return { lang: 'en', route: 'braces' };
   }
   return { lang: 'en', route: 'home' };
