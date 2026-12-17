@@ -19,23 +19,73 @@
 }
 
 :root {
+  color-scheme: light;
   --canvas: #FAF9FC;
+  --header-bg: rgba(250, 249, 252, 0.92);
   --surface-lavender: #F2EFF7;
+  --surface-lavender-soft: rgba(242, 239, 247, 0.65);
   --surface-white: #FFFFFF;
+  --surface-row-hover: rgba(242, 239, 247, 0.45);
+  --surface-faq-hover: rgba(255, 255, 255, 0.45);
   --indigo: #4A3D83;
+  --indigo-fg: #FFFFFF;
   --indigo-hover: #3B306B;
   --indigo-soft: rgba(74, 61, 131, 0.08);
+  --brand-text: #4A3D83;
+  --hero-italic: #4A3D83;
   --blush: #EFA8C1;
   --blush-soft: rgba(239, 168, 193, 0.2);
+  --check-on-active: #EFA8C1;
   --status-closed-text: #9E4362;
   --ink: #1D1A27;
+  --ink-body: rgba(29, 26, 39, 0.85);
   --muted: #666275;
   --hairline: rgba(74, 61, 131, 0.12);
   --hairline-subtle: rgba(74, 61, 131, 0.16);
   --hairline-strong: rgba(74, 61, 131, 0.24);
+  --modal-backdrop: rgba(29, 26, 39, 0.45);
+  --cta-shadow: 0 10px 28px -12px rgba(74, 61, 131, 0.45);
+  --cta-shadow-hover: 0 16px 34px -12px rgba(74, 61, 131, 0.55);
+  --dock-shadow: 0 20px 30px -10px rgba(74, 61, 131, 0.18);
+  --selection-bg: rgba(239, 168, 193, 0.35);
+  --selection-fg: #4A3D83;
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inverted Luxury Purple Night Mode */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #241C42;
+  --header-bg: rgba(36, 28, 66, 0.92);
+  --surface-lavender: #32285B;
+  --surface-lavender-soft: rgba(50, 40, 91, 0.8);
+  --surface-white: #2D2352;
+  --surface-row-hover: rgba(255, 255, 255, 0.05);
+  --surface-faq-hover: rgba(255, 255, 255, 0.06);
+  --indigo: #FFFFFF;
+  --indigo-fg: #241C42;
+  --indigo-hover: #EFEAF9;
+  --indigo-soft: rgba(255, 255, 255, 0.1);
+  --brand-text: #E9E2FF;
+  --hero-italic: #F5B7CD;
+  --blush: #F5B7CD;
+  --blush-soft: rgba(245, 183, 205, 0.18);
+  --check-on-active: #4A3D83;
+  --status-closed-text: #F9C6D8;
+  --ink: #FFFFFF;
+  --ink-body: rgba(255, 255, 255, 0.88);
+  --muted: #CFC7E5;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-subtle: rgba(255, 255, 255, 0.2);
+  --hairline-strong: rgba(255, 255, 255, 0.32);
+  --modal-backdrop: rgba(12, 8, 26, 0.72);
+  --cta-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+  --cta-shadow-hover: 0 16px 36px -10px rgba(0, 0, 0, 0.65);
+  --dock-shadow: 0 20px 36px -10px rgba(8, 4, 20, 0.65);
+  --selection-bg: rgba(245, 183, 205, 0.32);
+  --selection-fg: #FFFFFF;
 }
 
 *,
@@ -58,16 +108,22 @@ body {
   background-color: var(--canvas);
   overflow-x: clip;
   line-height: 1.6;
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 ::selection {
-  background-color: rgba(239, 168, 193, 0.35);
-  color: var(--indigo);
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--indigo);
+  outline: 2px solid var(--brand-text);
   outline-offset: 3px;
+}
+
+/* Crisp pure-white knockout clinic logo in Purple Night Mode */
+html[data-theme='dark'] .brand-logo-img {
+  filter: brightness(0) invert(1);
 }
 
 @layer components {
@@ -85,11 +141,11 @@ body {
     z-index: 60;
     border-radius: 999px;
     background-color: var(--indigo);
-    color: #FFFFFF;
+    color: var(--indigo-fg);
     padding: 0.65rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    box-shadow: 0 10px 28px -10px rgba(74, 61, 131, 0.5);
+    box-shadow: var(--cta-shadow);
     transition: top 0.2s var(--ease-calm);
   }
 
@@ -118,19 +174,19 @@ body {
     padding: 0.72rem 1.55rem;
     border-radius: 999px;
     background-color: var(--indigo);
-    color: #FFFFFF;
+    color: var(--indigo-fg);
     font-weight: 600;
     font-size: 0.9rem;
     letter-spacing: -0.005em;
-    transition: transform 0.35s var(--ease-calm), background-color 0.25s ease, box-shadow 0.35s var(--ease-calm);
-    box-shadow: 0 10px 28px -12px rgba(74, 61, 131, 0.45);
+    transition: transform 0.35s var(--ease-calm), background-color 0.25s ease, color 0.25s ease, box-shadow 0.35s var(--ease-calm);
+    box-shadow: var(--cta-shadow);
     cursor: pointer;
   }
 
   .btn-indigo:hover {
     background-color: var(--indigo-hover);
     transform: translateY(-2px);
-    box-shadow: 0 16px 34px -12px rgba(74, 61, 131, 0.55);
+    box-shadow: var(--cta-shadow-hover);
   }
 
   .btn-indigo:active {
@@ -162,9 +218,9 @@ body {
   }
 
   .btn-outline:hover {
-    border-color: var(--indigo);
+    border-color: var(--brand-text);
     background-color: var(--surface-lavender);
-    color: var(--indigo);
+    color: var(--brand-text);
     transform: translateY(-2px);
   }
 }
@@ -304,6 +360,10 @@ html.js-reveal [data-reveal].is-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
   }
 
   .marquee-rail {

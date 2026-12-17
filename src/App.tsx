@@ -11,15 +11,18 @@ import {
   CreditCard,
   MapPin,
   Menu,
+  Moon,
   Pause,
   Phone,
   Play,
   Plus,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 
 export type Lang = 'en' | 'bm';
+type Theme = 'light' | 'dark';
 type ServiceId = 'scaling' | 'braces' | 'wisdom' | 'checkup';
 type CareTab = 'single' | 'plans';
 
@@ -252,6 +255,8 @@ export const COPY = {
       visit: 'Visit',
       book: 'Book a Visit',
       altLangLabel: 'Versi Bahasa Melayu',
+      darkModeLabel: 'Switch to night mode',
+      lightModeLabel: 'Switch to light mode',
     },
     hero: {
       eyebrowBase: '4.8 Rated (106 Reviews) · KB Waterfront',
@@ -541,6 +546,8 @@ export const COPY = {
       visit: 'Lokasi',
       book: 'Booking Slot',
       altLangLabel: 'English Version',
+      darkModeLabel: 'Tukar ke mod malam',
+      lightModeLabel: 'Tukar ke mod cerah',
     },
     hero: {
       eyebrowBase: '4.8 di Google (106 Review) · KB Waterfront',
@@ -892,20 +899,20 @@ function TypewriterTestimonial({
         aria-atomic="true"
         className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center"
       >
-        <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[#1D1A27] text-balance">
+        <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[var(--ink)] text-balance">
           “{displayed}
           {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}”
         </blockquote>
       </div>
 
-      <p className="mt-5 text-sm font-medium text-[#666275]">{current.detail}</p>
+      <p className="mt-5 text-sm font-medium text-[var(--muted)]">{current.detail}</p>
 
       <div className="mt-8 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={goPrev}
           aria-label="Previous patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--canvas)]"
         >
           <ChevronLeft size={18} />
         </button>
@@ -930,7 +937,7 @@ function TypewriterTestimonial({
               <span
                 aria-hidden="true"
                 className={`block h-2 rounded-full transition-all duration-300 ${
-                  i === index ? 'w-7 bg-[#4A3D83]' : 'w-2 bg-[#EFA8C1]/75 group-hover:bg-[#EFA8C1]'
+                  i === index ? 'w-7 bg-[var(--indigo)]' : 'w-2 bg-[var(--blush)]/75 group-hover:bg-[var(--blush)]'
                 }`}
               />
             </button>
@@ -941,7 +948,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goNext}
           aria-label="Next patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--canvas)]"
         >
           <ChevronRight size={18} />
         </button>
@@ -952,7 +959,7 @@ function TypewriterTestimonial({
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
             aria-label={paused ? playLabel : pauseLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#666275] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--muted)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -1110,7 +1117,7 @@ function BookingModal({
 
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1D1A27]/45 p-0 sm:p-4 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--modal-backdrop)] p-0 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
@@ -1118,17 +1125,17 @@ function BookingModal({
     >
       <div
         ref={dialogRef}
-        className="modal-card relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF9FC] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl border border-[rgba(74,61,131,0.14)]"
+        className="modal-card relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[var(--canvas)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl border border-[var(--hairline)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#4A3D83]">
-              <Sparkles size={13} className="text-[#EFA8C1]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-text)]">
+              <Sparkles size={13} className="text-[var(--blush)]" aria-hidden="true" />
               {step === 1 ? t.modal.step1Label : t.modal.step2Label}
             </p>
-            <h2 id="booking-modal-title" className="font-serif-editorial mt-1.5 text-3xl sm:text-4xl text-[#1D1A27]">
+            <h2 id="booking-modal-title" className="font-serif-editorial mt-1.5 text-3xl sm:text-4xl text-[var(--ink)]">
               {step === 1 ? t.modal.title1 : t.modal.title2}
             </h2>
           </div>
@@ -1138,16 +1145,16 @@ function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Step Progress Bar */}
-        <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[#F2EFF7]">
+        <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-lavender)]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#4A3D83] to-[#EFA8C1] transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[var(--brand-text)] to-[var(--blush)] transition-all duration-300"
             style={{ width: step === 1 ? '50%' : '100%' }}
           />
         </div>
@@ -1156,7 +1163,7 @@ function BookingModal({
           <div className="mt-6 space-y-6">
             {/* Focus selector */}
             <div>
-              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t.modal.focusLabel}
               </p>
               <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1170,12 +1177,12 @@ function BookingModal({
                       aria-pressed={active}
                       className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
                         active
-                          ? 'border-[#4A3D83] bg-[#4A3D83] text-white shadow-sm'
-                          : 'border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/50'
+                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                          : 'border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       <span>{item.title}</span>
-                      {active && <Check size={15} className="flex-none text-[#EFA8C1]" />}
+                      {active && <Check size={15} className="flex-none text-[var(--check-on-active)]" />}
                     </button>
                   );
                 })}
@@ -1184,7 +1191,7 @@ function BookingModal({
 
             {/* Day selector (Tuesdays & ended today grayed out / disabled) */}
             <div>
-              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t.modal.dayLabel}
               </p>
               <div className="mt-2.5 grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -1207,10 +1214,10 @@ function BookingModal({
                       aria-label={subTag ? `${day.fullLabel} — ${subTag}` : day.fullLabel}
                       className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition ${
                         day.isDisabled
-                          ? 'cursor-not-allowed border-dashed border-[rgba(74,61,131,0.14)] bg-[#F2EFF7]/70 text-[#666275]/65'
+                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--surface-lavender-soft)] text-[var(--muted)]/65'
                           : active
-                          ? 'border-[#4A3D83] bg-[#4A3D83] text-white shadow-sm'
-                          : 'border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/60'
+                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                          : 'border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
@@ -1218,7 +1225,7 @@ function BookingModal({
                       </span>
                       <span className="mt-0.5 text-xs font-bold">{day.dateNum}</span>
                       {subTag && (
-                        <span className="mt-0.5 text-[10px] font-semibold text-[#9E4362]">{subTag}</span>
+                        <span className="mt-0.5 text-[10px] font-semibold text-[var(--status-closed-text)]">{subTag}</span>
                       )}
                     </button>
                   );
@@ -1228,7 +1235,7 @@ function BookingModal({
 
             {/* Time slot selector */}
             <div>
-              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t.modal.timeLabel}
               </p>
               <div className="mt-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -1244,10 +1251,10 @@ function BookingModal({
                       onClick={() => setSelectedTime(slot.label)}
                       className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition ${
                         disabled
-                          ? 'cursor-not-allowed border-dashed border-[rgba(74,61,131,0.12)] bg-[#F2EFF7]/60 text-[#666275]/50 line-through'
+                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--surface-lavender-soft)] text-[var(--muted)]/50 line-through'
                           : active
-                          ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
-                          : 'border-[rgba(74,61,131,0.16)] bg-white text-[#1D1A27] hover:border-[#4A3D83]'
+                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
+                          : 'border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       {slot.label}
@@ -1256,7 +1263,7 @@ function BookingModal({
                 })}
               </div>
               {hasDisabledTodaySlots && (
-                <p className="mt-2 text-xs text-[#666275]">{t.modal.pastSlotHint}</p>
+                <p className="mt-2 text-xs text-[var(--muted)]">{t.modal.pastSlotHint}</p>
               )}
             </div>
 
@@ -1270,17 +1277,17 @@ function BookingModal({
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {/* Selected summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-lavender)] px-4 py-3 text-sm">
               <div className="space-y-0.5">
-                <div className="font-semibold text-[#4A3D83]">{chosenServiceTitle}</div>
-                <div className="text-xs text-[#666275]">
+                <div className="font-semibold text-[var(--brand-text)]">{chosenServiceTitle}</div>
+                <div className="text-xs text-[var(--muted)]">
                   {selectedDay} · {selectedTime}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#4A3D83] border border-[rgba(74,61,131,0.14)] hover:border-[#4A3D83]"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] border border-[var(--hairline)] hover:border-[var(--brand-text)]"
               >
                 <ArrowLeft size={13} />
                 {t.modal.backBtn}
@@ -1288,7 +1295,7 @@ function BookingModal({
             </div>
 
             <div>
-              <label htmlFor="booking-name" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <label htmlFor="booking-name" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t.modal.nameLabel} *
               </label>
               <input
@@ -1299,12 +1306,12 @@ function BookingModal({
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
                 placeholder={t.modal.namePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[rgba(74,61,131,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[var(--hairline-subtle)] bg-[var(--surface-white)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/65 focus:border-[var(--brand-text)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="booking-note" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <label htmlFor="booking-note" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t.modal.noteLabel}
               </label>
               <textarea
@@ -1313,7 +1320,7 @@ function BookingModal({
                 value={comfortNote}
                 onChange={(e) => setComfortNote(e.target.value)}
                 placeholder={t.modal.notePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[rgba(74,61,131,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[var(--hairline-subtle)] bg-[var(--surface-white)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/65 focus:border-[var(--brand-text)] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {t.modal.quickNotes.map((chip) => (
@@ -1321,7 +1328,7 @@ function BookingModal({
                     key={chip}
                     type="button"
                     onClick={() => setComfortNote(chip)}
-                    className="min-h-[34px] rounded-full border border-[rgba(74,61,131,0.14)] bg-white px-3 py-1.5 text-xs font-medium text-[#666275] transition hover:border-[#EFA8C1] hover:text-[#4A3D83]"
+                    className="min-h-[34px] rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--blush)] hover:text-[var(--brand-text)]"
                   >
                     + {chip}
                   </button>
@@ -1334,7 +1341,7 @@ function BookingModal({
                 <span>{t.modal.submitBtn}</span>
                 <ArrowUpRight size={17} />
               </button>
-              <p className="mt-3 text-center text-xs text-[#666275]">{t.modal.disclaimer}</p>
+              <p className="mt-3 text-center text-xs text-[var(--muted)]">{t.modal.disclaimer}</p>
             </div>
           </form>
         )}
@@ -1345,6 +1352,7 @@ function BookingModal({
 
 export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [theme, setTheme] = useState<Theme>('light');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openServiceId, setOpenServiceId] = useState<ServiceId | null>('scaling');
   const [openFaqId, setOpenFaqId] = useState<string | null>('weekend-hours');
@@ -1354,6 +1362,38 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
   const [dayInfo, setDayInfo] = useState<DayInfo>(DEFAULT_SSR_DAY_INFO);
 
   const t = COPY[lang];
+
+  // Hydrate persisted theme safely after SSR hydration
+  useEffect(() => {
+    try {
+      const currentAttr = document.documentElement.getAttribute('data-theme');
+      const stored = window.localStorage.getItem('lsdc_theme');
+      if (currentAttr === 'dark' || stored === 'dark') {
+        setTheme('dark');
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#241C42');
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      if (next === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#241C42');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FAF9FC');
+      }
+      window.localStorage.setItem('lsdc_theme', next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Respect explicit ?lang= query param and sync browser back/forward navigation between / and /bm/
   useEffect(() => {
@@ -1476,7 +1516,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9FC] text-[#1D1A27]">
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       <a href="#top" className="skip-link">
         {t.skipLink}
       </a>
@@ -1484,7 +1524,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       {/* ====================================================================
           1. Minimal Sticky Header
          ==================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(74,61,131,0.12)] bg-[#FAF9FC]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#top" className="flex items-center py-1 flex-none" aria-label={CLINIC.name}>
             <picture>
@@ -1492,7 +1532,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               <img
                 src="/logo-horizontal.png"
                 alt="Lembah Sireh Dental Clinic"
-                className="h-9 sm:h-11 w-auto"
+                className="brand-logo-img h-9 sm:h-11 w-auto"
                 width={182}
                 height={44}
                 decoding="async"
@@ -1500,28 +1540,40 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             </picture>
           </a>
 
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8 text-sm font-medium text-[#666275]">
-            <a href="#treatments" className="transition hover:text-[#4A3D83]">
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8 text-sm font-medium text-[var(--muted)]">
+            <a href="#treatments" className="transition hover:text-[var(--brand-text)]">
               {t.nav.treatments}
             </a>
-            <a href="#approach" className="transition hover:text-[#4A3D83]">
+            <a href="#approach" className="transition hover:text-[var(--brand-text)]">
               {t.nav.approach}
             </a>
-            <a href="#reviews" className="transition hover:text-[#4A3D83]">
+            <a href="#reviews" className="transition hover:text-[var(--brand-text)]">
               {t.nav.reviews}
             </a>
-            <a href="#faq" className="transition hover:text-[#4A3D83]">
+            <a href="#faq" className="transition hover:text-[var(--brand-text)]">
               {t.nav.faq}
             </a>
-            <a href="#visit" className="transition hover:text-[#4A3D83]">
+            <a href="#visit" className="transition hover:text-[var(--brand-text)]">
               {t.nav.visit}
             </a>
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Night / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'dark'}
+              aria-label={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
+              title={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            </button>
+
             {/* EN | BM Pill Switch */}
             <div
-              className="inline-flex items-center rounded-full border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] p-0.5"
+              className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-lavender)] p-0.5"
               role="group"
               aria-label="Language switcher"
             >
@@ -1530,7 +1582,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 onClick={() => switchLang('en')}
                 aria-pressed={lang === 'en'}
                 className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
-                  lang === 'en' ? 'bg-[#4A3D83] text-white' : 'text-[#666275] hover:text-[#4A3D83]'
+                  lang === 'en' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
                 EN
@@ -1540,7 +1592,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 onClick={() => switchLang('bm')}
                 aria-pressed={lang === 'bm'}
                 className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
-                  lang === 'bm' ? 'bg-[#4A3D83] text-white' : 'text-[#666275] hover:text-[#4A3D83]'
+                  lang === 'bm' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
                 BM
@@ -1561,7 +1613,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.16)] bg-white text-[#4A3D83]"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
             >
               {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
@@ -1572,12 +1624,12 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {mobileMenuOpen && (
           <>
             <div
-              className="fixed inset-x-0 top-[77px] bottom-0 z-30 bg-[#1D1A27]/30 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-x-0 top-[77px] bottom-0 z-30 bg-[var(--modal-backdrop)] backdrop-blur-[2px] lg:hidden"
               aria-hidden="true"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div className="relative z-40 lg:hidden border-t border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] px-6 py-5 shadow-lg">
-              <nav aria-label="Mobile Navigation" className="flex flex-col divide-y divide-[rgba(74,61,131,0.1)]">
+            <div className="relative z-40 lg:hidden border-t border-[var(--hairline)] bg-[var(--canvas)] px-6 py-5 shadow-lg">
+              <nav aria-label="Mobile Navigation" className="flex flex-col divide-y divide-[var(--hairline)]">
                 {[
                   { href: '#treatments', label: t.nav.treatments },
                   { href: '#approach', label: t.nav.approach },
@@ -1589,7 +1641,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="font-serif-editorial py-3 text-2xl text-[#1D1A27] hover:text-[#4A3D83]"
+                    className="font-serif-editorial py-3 text-2xl text-[var(--ink)] hover:text-[var(--brand-text)]"
                   >
                     {link.label}
                   </a>
@@ -1613,31 +1665,31 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href="#reviews"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(74,61,131,0.14)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1D1A27] shadow-xs transition hover:border-[#4A3D83]/40"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-xs transition hover:border-[var(--brand-text)]"
               >
-                <Sparkles size={13} className="flex-none text-[#EFA8C1]" aria-hidden="true" />
+                <Sparkles size={13} className="flex-none text-[var(--blush)]" aria-hidden="true" />
                 <span>
                   ★ {t.hero.eyebrowBase}
                   <span className="hidden sm:inline">{t.hero.eyebrowCity}</span>
                 </span>
               </a>
 
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#F2EFF7] px-3.5 py-1.5 text-xs font-semibold text-[#4A3D83]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-lavender)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)]">
                 <span
-                  className={`h-2 w-2 rounded-full ${dayInfo.isOpen ? 'bg-[#4A3D83]' : 'bg-[#EFA8C1]'}`}
+                  className={`h-2 w-2 rounded-full ${dayInfo.isOpen ? 'bg-[var(--indigo)]' : 'bg-[var(--blush)]'}`}
                   aria-hidden="true"
                 />
                 {liveStatusText}
               </span>
             </div>
 
-            <h1 className="font-serif-editorial mt-5 text-[clamp(2.75rem,6vw,4.95rem)] leading-[1.02] text-[#1D1A27] text-balance">
+            <h1 className="font-serif-editorial mt-5 text-[clamp(2.75rem,6vw,4.95rem)] leading-[1.02] text-[var(--ink)] text-balance">
               {t.hero.headlineLine1}{' '}
-              <em className="italic text-[#4A3D83]">{t.hero.headlineItalic}</em>{' '}
+              <em className="italic text-[var(--hero-italic)]">{t.hero.headlineItalic}</em>{' '}
               {t.hero.headlineLine2}
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#666275]">
+            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
               {t.hero.subcopy}
             </p>
 
@@ -1654,7 +1706,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
           {/* Editorial Photography Showcase (Fixed desktop height eliminates CLS & aligns bottom edges) */}
           <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch md:h-[520px]">
-            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[16/10] md:aspect-auto md:h-full">
+            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[16/10] md:aspect-auto md:h-full">
               <ResponsivePhoto
                 photo={PHOTOS.heroChair}
                 alt="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu"
@@ -1662,13 +1714,13 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 className="h-full w-full object-cover"
                 priority
               />
-              <div className="absolute bottom-4 left-4 right-4 sm:right-auto rounded-full bg-[#FAF9FC]/92 px-4 py-2 text-xs font-semibold text-[#1D1A27] backdrop-blur-md border border-[rgba(74,61,131,0.12)]">
+              <div className="absolute bottom-4 left-4 right-4 sm:right-auto rounded-full bg-[var(--header-bg)] px-4 py-2 text-xs font-semibold text-[var(--ink)] backdrop-blur-md border border-[var(--hairline)]">
                 {t.hero.photoCaption}
               </div>
             </div>
 
             <div className="md:col-span-4 flex flex-col gap-5 md:h-full">
-              <div className="photo-zoom relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3] md:aspect-auto">
+              <div className="photo-zoom relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[4/3] md:aspect-auto">
                 <ResponsivePhoto
                   photo={PHOTOS.heroLounge}
                   alt="Lembah Sireh Dental Clinic reception lounge with illuminated wall logo"
@@ -1677,14 +1729,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 />
               </div>
 
-              <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] p-6">
-                <div className="flex items-center gap-1.5 text-[#4A3D83]">
-                  <span className="text-sm tracking-widest text-[#9E4362]" aria-label="5 stars">
+              <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-6">
+                <div className="flex items-center gap-1.5 text-[var(--brand-text)]">
+                  <span className="text-sm tracking-widest text-[var(--status-closed-text)]" aria-label="5 stars">
                     ★★★★★
                   </span>
-                  <span className="text-xs font-semibold text-[#666275]">{t.hero.sideCardMeta}</span>
+                  <span className="text-xs font-semibold text-[var(--muted)]">{t.hero.sideCardMeta}</span>
                 </div>
-                <p className="font-serif-editorial mt-2.5 text-2xl leading-snug text-[#1D1A27]">
+                <p className="font-serif-editorial mt-2.5 text-2xl leading-snug text-[var(--ink)]">
                   {t.hero.sideCardQuote}
                 </p>
               </div>
@@ -1695,15 +1747,15 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {/* ====================================================================
             3. Subtle Infinite Marquee Strip
            ==================================================================== */}
-        <section className="hairline-t hairline-b bg-white py-4" aria-label="Clinic trust highlights">
+        <section className="hairline-t hairline-b bg-[var(--surface-white)] py-4" aria-label="Clinic trust highlights">
           <div className="marquee-viewport">
             <div className="marquee-rail">
               {[0, 1].map((dup) => (
                 <div key={dup} className="marquee-group" aria-hidden={dup === 1}>
                   {t.marquee.map((item) => (
                     <div key={`${dup}-${item}`} className="flex items-center gap-9 whitespace-nowrap">
-                      <span className="text-xs sm:text-sm font-semibold tracking-wide text-[#4A3D83]">{item}</span>
-                      <span className="text-[#EFA8C1] text-sm" aria-hidden="true">
+                      <span className="text-xs sm:text-sm font-semibold tracking-wide text-[var(--brand-text)]">{item}</span>
+                      <span className="text-[var(--blush)] text-sm" aria-hidden="true">
                         ✦
                       </span>
                     </div>
@@ -1719,14 +1771,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
            ==================================================================== */}
         <section id="treatments" className="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
           <div className="max-w-2xl" data-reveal>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--blush)]" aria-hidden="true" />
               {t.services.eyebrow}
             </p>
-            <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.6rem)] leading-[1.06] text-[#1D1A27] text-balance">
+            <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.6rem)] leading-[1.06] text-[var(--ink)] text-balance">
               {t.services.heading}
             </h2>
-            <p className="mt-4 text-base text-[#666275]">{t.services.lead}</p>
+            <p className="mt-4 text-base text-[var(--muted)]">{t.services.lead}</p>
           </div>
 
           <div className="mt-12 hairline-t" data-reveal>
@@ -1738,7 +1790,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 <article
                   key={service.id}
                   data-open={isOpen}
-                  className="service-row hairline-b transition-colors hover:bg-[#F2EFF7]/45"
+                  className="service-row hairline-b transition-colors hover:bg-[var(--surface-row-hover)]"
                 >
                   <button
                     id={triggerId}
@@ -1749,24 +1801,24 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                     className="flex w-full items-center justify-between gap-4 py-6 sm:py-8 text-left cursor-pointer"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-7">
-                      <span className="text-xs font-bold tracking-[0.16em] text-[#4A3D83]">{service.num}</span>
+                      <span className="text-xs font-bold tracking-[0.16em] text-[var(--brand-text)]">{service.num}</span>
                       <div>
-                        <h3 className="font-serif-editorial text-[clamp(1.75rem,3vw,2.65rem)] leading-tight text-[#1D1A27]">
+                        <h3 className="font-serif-editorial text-[clamp(1.75rem,3vw,2.65rem)] leading-tight text-[var(--ink)]">
                           {service.title}
                         </h3>
-                        <p className="mt-1 text-sm text-[#666275]">{service.short}</p>
+                        <p className="mt-1 text-sm text-[var(--muted)]">{service.short}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3 flex-none">
-                      <span className="hidden md:inline-flex items-center rounded-full bg-[#F2EFF7] px-3.5 py-1 text-xs font-semibold text-[#4A3D83]">
+                      <span className="hidden md:inline-flex items-center rounded-full bg-[var(--surface-lavender)] px-3.5 py-1 text-xs font-semibold text-[var(--brand-text)]">
                         {service.tag}
                       </span>
                       <span
                         className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 ${
                           isOpen
-                            ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
-                            : 'border-[rgba(74,61,131,0.2)] bg-white text-[#4A3D83]'
+                            ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
+                            : 'border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]'
                         }`}
                         aria-hidden="true"
                       >
@@ -1787,17 +1839,17 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 pb-8 pt-1 sm:pl-12">
                         <div className="md:col-span-7 flex flex-col justify-between gap-5">
                           <div>
-                            <p className="text-sm sm:text-base leading-relaxed text-[#1D1A27]/85">
+                            <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-body)]">
                               {service.description}
                             </p>
                             <div className="mt-5">
-                              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#4A3D83]">
+                              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-text)]">
                                 {t.services.expectLabel}
                               </div>
                               <ul className="mt-2.5 space-y-2">
                                 {service.expects.map((point) => (
-                                  <li key={point} className="flex items-start gap-2.5 text-sm text-[#666275]">
-                                    <Check size={16} className="mt-0.5 flex-none text-[#9E4362]" aria-hidden="true" />
+                                  <li key={point} className="flex items-start gap-2.5 text-sm text-[var(--muted)]">
+                                    <Check size={16} className="mt-0.5 flex-none text-[var(--status-closed-text)]" aria-hidden="true" />
                                     <span>{point}</span>
                                   </li>
                                 ))}
@@ -1818,7 +1870,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                         </div>
 
                         <div className="md:col-span-5">
-                          <div className="photo-zoom overflow-hidden rounded-2xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3]">
+                          <div className="photo-zoom overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[4/3]">
                             <ResponsivePhoto
                               photo={PHOTOS[service.photoKey]}
                               alt={service.imageAlt}
@@ -1841,20 +1893,20 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {/* ====================================================================
             5. Typewriter Testimonials Spotlight (Lavender-Mist Surface)
            ==================================================================== */}
-        <section id="reviews" className="hairline-t hairline-b bg-[#F2EFF7] py-20 sm:py-28">
+        <section id="reviews" className="hairline-t hairline-b bg-[var(--surface-lavender)] py-20 sm:py-28">
           <div className="mx-auto max-w-5xl px-5 sm:px-8" data-reveal>
             <div className="mb-10 flex flex-col items-center gap-3 text-center">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-                <Sparkles size={13} className="text-[#EFA8C1]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                <Sparkles size={13} className="text-[var(--blush)]" aria-hidden="true" />
                 {t.testimonials.eyebrow}
               </p>
               <a
                 href={CLINIC.maps}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[rgba(74,61,131,0.15)] bg-white px-4 py-1.5 text-xs font-semibold text-[#4A3D83] transition hover:border-[#4A3D83]"
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-4 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-text)]"
               >
-                <span className="text-[#9E4362]" aria-hidden="true">
+                <span className="text-[var(--status-closed-text)]" aria-hidden="true">
                   ★
                 </span>
                 <span>{t.testimonials.badge}</span>
@@ -1877,19 +1929,19 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         <section id="approach" className="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8" data-reveal>
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--blush)]" aria-hidden="true" />
                 {t.care.eyebrow}
               </p>
-              <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.06] text-[#1D1A27] text-balance">
+              <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.06] text-[var(--ink)] text-balance">
                 {t.care.heading}
               </h2>
-              <p className="mt-4 text-base text-[#666275]">{t.care.lead}</p>
+              <p className="mt-4 text-base text-[var(--muted)]">{t.care.lead}</p>
             </div>
 
             {/* Segmented Pill Toggle */}
             <div
-              className="inline-flex self-start rounded-full border border-[rgba(74,61,131,0.16)] bg-[#F2EFF7] p-1"
+              className="inline-flex self-start rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-lavender)] p-1"
               role="tablist"
               aria-label="Care options toggle"
               onKeyDown={onCareTabKeyDown}
@@ -1903,8 +1955,8 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 onClick={() => setCareTab('single')}
                 className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
                   careTab === 'single'
-                    ? 'bg-[#4A3D83] text-white shadow-sm'
-                    : 'text-[#666275] hover:text-[#4A3D83]'
+                    ? 'bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                    : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
                 {t.care.tabs.single}
@@ -1918,8 +1970,8 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 onClick={() => setCareTab('plans')}
                 className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
                   careTab === 'plans'
-                    ? 'bg-[#4A3D83] text-white shadow-sm'
-                    : 'text-[#666275] hover:text-[#4A3D83]'
+                    ? 'bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                    : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
                 {t.care.tabs.plans}
@@ -1937,22 +1989,22 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             {activeCareCards.map((card) => (
               <div
                 key={card.title}
-                className="flex flex-col justify-between rounded-3xl border border-[rgba(74,61,131,0.12)] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#4A3D83]/35 hover:shadow-lg hover:shadow-[#4A3D83]/5"
+                className="flex flex-col justify-between rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-7 transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-text)] hover:shadow-lg hover:shadow-black/10"
               >
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EFF7] px-3 py-1 text-xs font-semibold text-[#4A3D83]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-lavender)] px-3 py-1 text-xs font-semibold text-[var(--brand-text)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--blush)]" aria-hidden="true" />
                     {card.note}
                   </span>
-                  <h3 className="font-serif-editorial mt-4 text-3xl leading-tight text-[#1D1A27]">{card.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#666275]">{card.desc}</p>
+                  <h3 className="font-serif-editorial mt-4 text-3xl leading-tight text-[var(--ink)]">{card.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{card.desc}</p>
                 </div>
 
                 <div className="mt-7 pt-3 hairline-t">
                   <button
                     type="button"
                     onClick={() => openBooking(card.serviceId)}
-                    className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm font-semibold text-[#4A3D83] transition hover:gap-3"
+                    className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm font-semibold text-[var(--brand-text)] transition hover:gap-3"
                   >
                     <span>{t.care.bookThis}</span>
                     <ArrowRight size={15} />
@@ -1963,17 +2015,17 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
           </div>
 
           {/* Transparent Amenities Strip (Balanced 3-column grid on md+) */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7]/65 px-6 py-4 text-xs sm:text-sm font-medium text-[#1D1A27]">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-lavender-soft)] px-6 py-4 text-xs sm:text-sm font-medium text-[var(--ink)]">
             <span className="inline-flex items-center md:justify-center gap-2">
-              <MapPin size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <MapPin size={17} className="flex-none text-[var(--brand-text)]" aria-hidden="true" />
               <span>{t.care.perks[0]}</span>
             </span>
             <span className="inline-flex items-center md:justify-center gap-2">
-              <CreditCard size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <CreditCard size={17} className="flex-none text-[var(--brand-text)]" aria-hidden="true" />
               <span>{t.care.perks[1]}</span>
             </span>
             <span className="inline-flex items-center md:justify-center gap-2">
-              <Calendar size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <Calendar size={17} className="flex-none text-[var(--brand-text)]" aria-hidden="true" />
               <span>{t.care.perks[2]}</span>
             </span>
           </div>
@@ -1982,17 +2034,17 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {/* ====================================================================
             6b. Kota Bharu Local Patient FAQ (Matches FAQPage JSON-LD)
            ==================================================================== */}
-        <section id="faq" className="hairline-t hairline-b bg-[#F2EFF7] py-20 sm:py-28">
+        <section id="faq" className="hairline-t hairline-b bg-[var(--surface-lavender)] py-20 sm:py-28">
           <div className="mx-auto max-w-4xl px-5 sm:px-8">
             <div className="max-w-2xl" data-reveal>
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--blush)]" aria-hidden="true" />
                 {t.faq.eyebrow}
               </p>
-              <h2 className="font-serif-editorial mt-3 text-[clamp(2.2rem,4.3vw,3.4rem)] leading-[1.06] text-[#1D1A27] text-balance">
+              <h2 className="font-serif-editorial mt-3 text-[clamp(2.2rem,4.3vw,3.4rem)] leading-[1.06] text-[var(--ink)] text-balance">
                 {t.faq.heading}
               </h2>
-              <p className="mt-4 text-base text-[#666275]">{t.faq.lead}</p>
+              <p className="mt-4 text-base text-[var(--muted)]">{t.faq.lead}</p>
             </div>
 
             <div className="mt-10 hairline-t" data-reveal>
@@ -2004,7 +2056,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   <article
                     key={item.id}
                     data-open={isOpen}
-                    className="service-row hairline-b transition-colors hover:bg-white/45"
+                    className="service-row hairline-b transition-colors hover:bg-[var(--surface-faq-hover)]"
                   >
                     <button
                       id={triggerId}
@@ -2014,14 +2066,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                       onClick={() => setOpenFaqId(isOpen ? null : item.id)}
                       className="flex w-full items-center justify-between gap-4 py-5 sm:py-6 text-left cursor-pointer"
                     >
-                      <h3 className="font-serif-editorial text-2xl sm:text-[1.75rem] leading-snug text-[#1D1A27]">
+                      <h3 className="font-serif-editorial text-2xl sm:text-[1.75rem] leading-snug text-[var(--ink)]">
                         {item.q}
                       </h3>
                       <span
                         className={`inline-flex h-10 w-10 flex-none items-center justify-center rounded-full border transition-colors duration-300 ${
                           isOpen
-                            ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
-                            : 'border-[rgba(74,61,131,0.2)] bg-white text-[#4A3D83]'
+                            ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
+                            : 'border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]'
                         }`}
                         aria-hidden="true"
                       >
@@ -2038,7 +2090,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                       className="service-accordion"
                     >
                       <div className="service-accordion-inner">
-                        <p className="pb-6 pr-12 text-sm sm:text-base leading-relaxed text-[#666275]">{item.a}</p>
+                        <p className="pb-6 pr-12 text-sm sm:text-base leading-relaxed text-[var(--muted)]">{item.a}</p>
                       </div>
                     </div>
                   </article>
@@ -2051,21 +2103,21 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {/* ====================================================================
             7. Location, Social & Final CTA Footer
            ==================================================================== */}
-        <section id="visit" className="bg-white pt-20 pb-14 sm:pt-28">
+        <section id="visit" className="bg-[var(--surface-white)] pt-20 pb-14 sm:pt-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start" data-reveal>
               {/* Left: Clinic Brand, Map Facade, Address, Social */}
               <div className="lg:col-span-6 space-y-6">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--blush)]" aria-hidden="true" />
                   {t.visit.eyebrow}
                 </p>
-                <h2 className="font-serif-editorial text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] text-[#1D1A27] text-balance">
+                <h2 className="font-serif-editorial text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] text-[var(--ink)] text-balance">
                   {t.visit.heading}
                 </h2>
 
-                <div className="overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] isolate">
-                  <div className="relative h-[240px] sm:h-[260px] w-full bg-[#F2EFF7]">
+                <div className="overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] isolate">
+                  <div className="relative h-[240px] sm:h-[260px] w-full bg-[var(--surface-lavender)]">
                     <iframe
                       title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
                       src={CLINIC.mapEmbedSrc}
@@ -2075,19 +2127,19 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                       allowFullScreen
                     />
                     <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#4A3D83]/92 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
-                      <MapPin size={12} className="text-[#EFA8C1]" aria-hidden="true" />
+                      <MapPin size={12} className="text-[var(--blush)]" aria-hidden="true" />
                       {t.visit.mapBadge}
                     </span>
                   </div>
 
                   <div className="p-6 space-y-4">
                     <div className="flex items-start gap-3">
-                      <MapPin size={18} className="mt-1 flex-none text-[#4A3D83]" aria-hidden="true" />
+                      <MapPin size={18} className="mt-1 flex-none text-[var(--brand-text)]" aria-hidden="true" />
                       <div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+                        <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                           {t.visit.addressLabel}
                         </div>
-                        <p className="mt-1 text-sm font-medium leading-relaxed text-[#1D1A27]">{CLINIC.address}</p>
+                        <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--ink)]">{CLINIC.address}</p>
                       </div>
                     </div>
 
@@ -2103,7 +2155,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                       </a>
                       <a
                         href={CLINIC.phoneHref}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F2EFF7] px-4 py-2.5 text-xs font-semibold text-[#4A3D83] transition hover:bg-[#4A3D83] hover:text-white"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--surface-lavender)] px-4 py-2.5 text-xs font-semibold text-[var(--brand-text)] transition hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)]"
                       >
                         <Phone size={14} />
                         <span>{CLINIC.phoneDisplay}</span>
@@ -2114,7 +2166,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
                 {/* Social Life Handles */}
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#666275]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
                     {t.visit.socialTitle}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2.5">
@@ -2129,7 +2181,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[rgba(74,61,131,0.14)] bg-[#FAF9FC] px-4 py-2 text-xs font-semibold text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
                       >
                         <span>{s.label}</span>
                         <ArrowUpRight size={13} />
@@ -2141,38 +2193,38 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
               {/* Right: Operating Hours Card + First Visit Quick Guide (balances bottom-right space) */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] p-6 sm:p-8">
+                <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <Clock size={18} className="text-[#4A3D83]" aria-hidden="true" />
-                      <h3 className="font-serif-editorial text-2xl sm:text-3xl text-[#1D1A27]">
+                      <Clock size={18} className="text-[var(--brand-text)]" aria-hidden="true" />
+                      <h3 className="font-serif-editorial text-2xl sm:text-3xl text-[var(--ink)]">
                         {t.visit.hoursLabel}
                       </h3>
                     </div>
-                    <span className="rounded-full bg-[#F2EFF7] px-3 py-1 text-xs font-semibold text-[#4A3D83]">
+                    <span className="rounded-full bg-[var(--surface-lavender)] px-3 py-1 text-xs font-semibold text-[var(--brand-text)]">
                       GMT+8
                     </span>
                   </div>
 
-                  <div className="mt-5 divide-y divide-[rgba(74,61,131,0.1)] text-sm">
+                  <div className="mt-5 divide-y divide-[var(--hairline)] text-sm">
                     {t.visit.days.map((row) => {
                       const isToday = dayInfo.hydrated && row.idx === dayInfo.day;
                       return (
                         <div
                           key={row.name}
                           className={`flex items-center justify-between py-3 px-3 rounded-xl ${
-                            isToday ? 'bg-[#F2EFF7] font-semibold' : ''
+                            isToday ? 'bg-[var(--surface-lavender)] font-semibold' : ''
                           }`}
                         >
-                          <span className="flex items-center gap-2 text-[#1D1A27]">
-                            {isToday && <span className="h-1.5 w-1.5 rounded-full bg-[#4A3D83]" aria-hidden="true" />}
+                          <span className="flex items-center gap-2 text-[var(--ink)]">
+                            {isToday && <span className="h-1.5 w-1.5 rounded-full bg-[var(--indigo)]" aria-hidden="true" />}
                             {row.name}
                           </span>
                           <span
                             className={
                               row.closed
-                                ? 'rounded-full bg-[#EFA8C1]/20 px-2.5 py-0.5 text-xs font-semibold text-[#9E4362]'
-                                : 'font-medium text-[#4A3D83]'
+                                ? 'rounded-full bg-[var(--blush-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-closed-text)]'
+                                : 'font-medium text-[var(--brand-text)]'
                             }
                           >
                             {row.time}
@@ -2183,14 +2235,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] p-6 sm:p-7">
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#4A3D83]">
+                <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-text)]">
                     {t.visit.firstVisitLabel}
                   </p>
                   <ul className="mt-4 space-y-3">
                     {t.visit.firstVisitPoints.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#666275]">
-                        <Check size={16} className="mt-0.5 flex-none text-[#9E4362]" aria-hidden="true" />
+                      <li key={pt} className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--muted)]">
+                        <Check size={16} className="mt-0.5 flex-none text-[var(--status-closed-text)]" aria-hidden="true" />
                         <span>{pt}</span>
                       </li>
                     ))}
@@ -2201,23 +2253,23 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
             {/* Final Large Serif CTA Block */}
             <div
-              className="mt-16 rounded-3xl border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] px-6 py-12 sm:px-12 sm:py-16 text-center"
+              className="mt-16 rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] px-6 py-12 sm:px-12 sm:py-16 text-center"
               data-reveal
             >
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
-                <Sparkles size={13} className="text-[#EFA8C1]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                <Sparkles size={13} className="text-[var(--blush)]" aria-hidden="true" />
                 {t.visit.ctaEyebrow}
               </p>
-              <h2 className="font-serif-editorial mx-auto mt-3 max-w-2xl text-[clamp(2.35rem,5vw,4rem)] leading-[1.04] text-[#1D1A27] text-balance">
+              <h2 className="font-serif-editorial mx-auto mt-3 max-w-2xl text-[clamp(2.35rem,5vw,4rem)] leading-[1.04] text-[var(--ink)] text-balance">
                 {t.visit.ctaTitle}
               </h2>
-              <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-[#666275]">{t.visit.ctaSub}</p>
+              <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-[var(--muted)]">{t.visit.ctaSub}</p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                 <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo">
                   <span>{t.visit.ctaBtn}</span>
                   <ArrowUpRight size={17} />
                 </button>
-                <a href={CLINIC.phoneHref} className="btn-outline bg-white">
+                <a href={CLINIC.phoneHref} className="btn-outline bg-[var(--surface-white)]">
                   <span>{t.visit.callBtn}</span>
                 </a>
               </div>
@@ -2227,7 +2279,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       </main>
 
       {/* Footer */}
-      <footer className="hairline-t bg-[#FAF9FC] pt-10 pb-28 md:pb-10">
+      <footer className="hairline-t bg-[var(--canvas)] pt-10 pb-28 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-6 px-5 sm:px-8">
           <div className="flex flex-col gap-3">
             <picture>
@@ -2235,18 +2287,18 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               <img
                 src="/logo-stacked.png"
                 alt="Lembah Sireh Dental Clinic"
-                className="h-16 sm:h-20 w-auto self-start"
+                className="brand-logo-img h-16 sm:h-20 w-auto self-start"
                 width={100}
                 height={80}
                 loading="lazy"
                 decoding="async"
               />
             </picture>
-            <p className="text-xs text-[#666275]">
+            <p className="text-xs text-[var(--muted)]">
               {CLINIC.name} ({CLINIC.localName}) · KB Waterfront, Kota Bharu, Kelantan
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#4A3D83]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[var(--brand-text)]">
             <a href={lang === 'en' ? '/bm/' : '/'} className="hover:underline">
               {t.nav.altLangLabel}
             </a>
@@ -2269,13 +2321,13 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       {/* Mobile Floating Bottom Book a Visit Pill Bar (<768px; hidden when menu drawer or modal is open) */}
       {!mobileMenuOpen && !modalOpen && (
         <div className="fixed inset-x-4 bottom-4 z-40 md:hidden">
-          <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[rgba(74,61,131,0.16)] bg-[#FAF9FC]/92 p-1.5 shadow-xl shadow-[#4A3D83]/15 backdrop-blur-md">
+          <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[var(--hairline-subtle)] bg-[var(--header-bg)] p-1.5 shadow-[var(--dock-shadow)] backdrop-blur-md">
             <a
               href={CLINIC.maps}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open Google Maps Directions"
-              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[rgba(74,61,131,0.16)] bg-white text-[#4A3D83]"
+              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
             >
               <MapPin size={18} />
             </a>
