@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+.cloudflare/
 
 # Logs & local env
 *.log
