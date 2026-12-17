@@ -8,11 +8,14 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('lsdc_theme');
-          if (t === 'dark') {
+          var saved = localStorage.getItem('lsdc_theme');
+          var isDark =
+            saved === 'dark' ||
+            (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
             document.documentElement.setAttribute('data-theme', 'dark');
             var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute('content', '#241C42');
+            if (m) m.setAttribute('content', '#17151F');
           }
         } catch (e) {}
       })();

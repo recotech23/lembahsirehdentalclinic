@@ -892,7 +892,10 @@ function TypewriterTestimonial({
 
   return (
     <div className="mx-auto max-w-3xl text-center">
-      <div className="mb-3 flex items-center justify-center gap-1 text-base tracking-[0.22em] text-[var(--blush)]" aria-label="5 stars">
+      <div
+        className="mb-3 flex items-center justify-center gap-1 text-base tracking-[0.22em] text-[var(--star-color)]"
+        aria-label="5 stars"
+      >
         ★★★★★
       </div>
 
@@ -904,15 +907,15 @@ function TypewriterTestimonial({
         className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center"
       >
         <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[var(--ink)] text-balance">
-          <span className="text-[var(--blush)]" aria-hidden="true">“</span>
+          <span className="text-[var(--brand-text)]" aria-hidden="true">“</span>
           {displayed}
           {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}
-          <span className="text-[var(--blush)]" aria-hidden="true">”</span>
+          <span className="text-[var(--brand-text)]" aria-hidden="true">”</span>
         </blockquote>
       </div>
 
       <div className="mt-5 flex justify-center">
-        <p className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--canvas)]/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--muted)]">
+        <p className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-lavender)] px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--muted)]">
           {current.detail}
         </p>
       </div>
@@ -922,7 +925,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goPrev}
           aria-label="Previous patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--ink)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
         >
           <ChevronLeft size={18} />
         </button>
@@ -946,8 +949,8 @@ function TypewriterTestimonial({
             >
               <span
                 aria-hidden="true"
-                className={`block h-2 rounded-full transition-all duration-300 ${
-                  i === index ? 'w-7 bg-[var(--indigo)]' : 'w-2 bg-[var(--blush)]/75 group-hover:bg-[var(--blush)]'
+                className={`block h-2 rounded-full transition-all duration-200 ${
+                  i === index ? 'w-7 bg-[var(--indigo)]' : 'w-2 bg-[var(--hairline-strong)] group-hover:bg-[var(--brand-text)]'
                 }`}
               />
             </button>
@@ -958,7 +961,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goNext}
           aria-label="Next patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--ink)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
         >
           <ChevronRight size={18} />
         </button>
@@ -969,7 +972,7 @@ function TypewriterTestimonial({
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
             aria-label={paused ? playLabel : pauseLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--muted)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--muted)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -1135,7 +1138,7 @@ function BookingModal({
     >
       <div
         ref={dialogRef}
-        className="modal-card relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[var(--canvas)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl border border-[var(--hairline)]"
+        className="modal-card theme-surface relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[var(--surface-white)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 shadow-xl border border-[var(--hairline)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
@@ -1150,24 +1153,24 @@ function BookingModal({
             </h2>
           </div>
 
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking modal"
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
-          >
-            <X size={18} />
-          </button>
-        </div>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close booking modal"
+              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
+            >
+              <X size={18} />
+            </button>
+          </div>
 
-        {/* Step Progress Bar */}
-        <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-lavender)]">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--brand-text)] to-[var(--blush)] transition-all duration-300"
-            style={{ width: step === 1 ? '50%' : '100%' }}
-          />
-        </div>
+          {/* Step Progress Bar */}
+          <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-lavender)]">
+            <div
+              className="h-full rounded-full bg-[var(--indigo)] transition-all duration-300"
+              style={{ width: step === 1 ? '50%' : '100%' }}
+            />
+          </div>
 
         {step === 1 ? (
           <div className="mt-6 space-y-6">
@@ -1185,10 +1188,10 @@ function BookingModal({
                       type="button"
                       onClick={() => setServiceId(item.id)}
                       aria-pressed={active}
-                      className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                      className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition duration-200 ${
                         active
-                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
-                          : 'border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
+                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
+                          : 'border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       <span>{item.title}</span>
@@ -1222,12 +1225,12 @@ function BookingModal({
                       aria-pressed={active}
                       onClick={() => setSelectedDay(day.fullLabel)}
                       aria-label={subTag ? `${day.fullLabel} — ${subTag}` : day.fullLabel}
-                      className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition ${
+                      className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition duration-200 ${
                         day.isDisabled
-                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--surface-lavender-soft)] text-[var(--muted)]/65'
+                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--canvas)] text-[var(--muted)]/65'
                           : active
-                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
-                          : 'border-[var(--hairline)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
+                          ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
+                          : 'border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
@@ -1259,12 +1262,12 @@ function BookingModal({
                       disabled={disabled}
                       aria-pressed={active}
                       onClick={() => setSelectedTime(slot.label)}
-                      className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition ${
+                      className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition duration-200 ${
                         disabled
-                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--surface-lavender-soft)] text-[var(--muted)]/50 line-through'
+                          ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--canvas)] text-[var(--muted)]/50 line-through'
                           : active
                           ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
-                          : 'border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)]'
+                          : 'border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] hover:border-[var(--brand-text)]'
                       }`}
                     >
                       {slot.label}
@@ -1280,7 +1283,7 @@ function BookingModal({
             <div className="pt-2">
               <button type="button" onClick={() => setStep(2)} className="btn-indigo w-full">
                 <span>{t.modal.nextBtn}</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={16} className="arrow-right" />
               </button>
             </div>
           </div>
@@ -1316,7 +1319,7 @@ function BookingModal({
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
                 placeholder={t.modal.namePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[var(--hairline-subtle)] bg-[var(--surface-white)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/65 focus:border-[var(--brand-text)] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[var(--hairline-strong)] bg-[var(--canvas)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--subtle-text)] focus:border-[var(--brand-text)] focus:outline-none"
               />
             </div>
 
@@ -1330,7 +1333,7 @@ function BookingModal({
                 value={comfortNote}
                 onChange={(e) => setComfortNote(e.target.value)}
                 placeholder={t.modal.notePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[var(--hairline-subtle)] bg-[var(--surface-white)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/65 focus:border-[var(--brand-text)] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[var(--hairline-strong)] bg-[var(--canvas)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--subtle-text)] focus:border-[var(--brand-text)] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {t.modal.quickNotes.map((chip) => (
@@ -1338,7 +1341,7 @@ function BookingModal({
                     key={chip}
                     type="button"
                     onClick={() => setComfortNote(chip)}
-                    className="min-h-[34px] rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--blush)] hover:text-[var(--brand-text)]"
+                    className="min-h-[34px] rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
                   >
                     + {chip}
                   </button>
@@ -1349,7 +1352,7 @@ function BookingModal({
             <div className="pt-1">
               <button type="submit" disabled={!patientName.trim()} className="btn-indigo w-full">
                 <span>{t.modal.submitBtn}</span>
-                <ArrowUpRight size={17} />
+                <ArrowUpRight size={17} className="arrow-diag" />
               </button>
               <p className="mt-3 text-center text-xs text-[var(--muted)]">{t.modal.disclaimer}</p>
             </div>
@@ -1373,18 +1376,42 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
   const t = COPY[lang];
 
-  // Hydrate persisted theme safely after SSR hydration
+  // Hydrate persisted manual preference or follow OS prefers-color-scheme live
   useEffect(() => {
-    try {
-      const currentAttr = document.documentElement.getAttribute('data-theme');
-      const stored = window.localStorage.getItem('lsdc_theme');
-      if (currentAttr === 'dark' || stored === 'dark') {
-        setTheme('dark');
+    const applyThemeDom = (next: Theme) => {
+      setTheme(next);
+      if (next === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#241C42');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#17151F');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FAF9FC');
       }
+    };
+
+    try {
+      const saved = window.localStorage.getItem('lsdc_theme');
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (saved === 'dark' || saved === 'light') {
+        applyThemeDom(saved);
+      } else {
+        applyThemeDom(mq.matches ? 'dark' : 'light');
+      }
+
+      const onSystemChange = (e: MediaQueryListEvent) => {
+        try {
+          if (!window.localStorage.getItem('lsdc_theme')) {
+            applyThemeDom(e.matches ? 'dark' : 'light');
+          }
+        } catch {
+          // ignore storage errors
+        }
+      };
+
+      mq.addEventListener('change', onSystemChange);
+      return () => mq.removeEventListener('change', onSystemChange);
     } catch {
-      // ignore storage errors
+      return undefined;
     }
   }, []);
 
@@ -1394,7 +1421,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
     try {
       if (next === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#241C42');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#17151F');
       } else {
         document.documentElement.removeAttribute('data-theme');
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FAF9FC');
@@ -1537,17 +1564,25 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
           <a href="#top" className="flex items-center py-1 flex-none" aria-label={CLINIC.name}>
-            <picture>
+            <picture className="brand-logo-light">
               <source type="image/webp" srcSet="/images/opt/logo-horizontal.webp" />
               <img
                 src="/logo-horizontal.png"
                 alt="Lembah Sireh Dental Clinic"
-                className="brand-logo-img h-8 sm:h-11 w-auto"
+                className="h-8 sm:h-11 w-auto"
                 width={182}
                 height={44}
                 decoding="async"
               />
             </picture>
+            <img
+              src="/images/opt/logo-horizontal-dark.webp"
+              alt="Lembah Sireh Dental Clinic"
+              className="brand-logo-dark h-8 sm:h-11 w-auto"
+              width={182}
+              height={44}
+              decoding="async"
+            />
           </a>
 
           <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8 text-sm font-medium text-[var(--muted)]">
@@ -1576,14 +1611,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               aria-pressed={theme === 'dark'}
               aria-label={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
               title={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
-              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
+              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] transition duration-200 hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
             >
               {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
             </button>
 
             {/* EN | BM Pill Switch */}
             <div
-              className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-lavender)] p-0.5"
+              className="inline-flex items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] p-0.5"
               role="group"
               aria-label="Language switcher"
             >
@@ -1591,7 +1626,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 type="button"
                 onClick={() => switchLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition duration-200 ${
                   lang === 'en' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
@@ -1601,7 +1636,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 type="button"
                 onClick={() => switchLang('bm')}
                 aria-pressed={lang === 'bm'}
-                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition duration-200 ${
                   lang === 'bm' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
@@ -1615,7 +1650,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               className="btn-indigo hidden sm:inline-flex !min-h-[42px] !px-5 !py-2 !text-xs"
             >
               <span>{t.nav.book}</span>
-              <ArrowUpRight size={15} />
+              <ArrowUpRight size={15} className="arrow-diag" />
             </button>
 
             <button
@@ -1623,7 +1658,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)]"
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -1659,7 +1694,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               </nav>
               <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo mt-4 w-full">
                 <span>{t.nav.book}</span>
-                <ArrowUpRight size={16} />
+                <ArrowUpRight size={16} className="arrow-diag" />
               </button>
             </div>
           </>
@@ -1706,7 +1741,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
               <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo">
                 <span>{t.hero.primaryCta}</span>
-                <ArrowUpRight size={17} />
+                <ArrowUpRight size={17} className="arrow-diag" />
               </button>
               <a href="#treatments" className="btn-outline">
                 <span>{t.hero.secondaryCta}</span>
@@ -1739,9 +1774,9 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 />
               </div>
 
-              <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-6">
+              <div className="theme-surface rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-6">
                 <div className="flex items-center gap-1.5 text-[var(--brand-text)]">
-                  <span className="text-sm tracking-widest text-[var(--status-closed-text)]" aria-label="5 stars">
+                  <span className="text-sm tracking-widest text-[var(--star-color)]" aria-label="5 stars">
                     ★★★★★
                   </span>
                   <span className="text-xs font-semibold text-[var(--muted)]">{t.hero.sideCardMeta}</span>
@@ -1874,7 +1909,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                               className="btn-indigo !min-h-[44px] !px-5 !text-xs sm:!text-sm"
                             >
                               <span>{t.services.selectCta}</span>
-                              <ArrowUpRight size={16} />
+                              <ArrowUpRight size={16} className="arrow-diag" />
                             </button>
                           </div>
                         </div>
@@ -1901,20 +1936,15 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         </section>
 
         {/* ====================================================================
-            5. Typewriter Testimonials Spotlight (High-Contrast Framed Stage)
+            5. Typewriter Testimonials Spotlight (Calm Boutique Card Stage)
            ==================================================================== */}
         <section
           id="reviews"
-          className="relative overflow-hidden hairline-t hairline-b bg-[var(--surface-lavender)] py-16 sm:py-24"
+          className="hairline-t hairline-b bg-[var(--surface-lavender)] py-16 sm:py-24"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{ backgroundImage: 'var(--review-glow)' }}
-          />
-          <div className="relative mx-auto max-w-4xl px-5 sm:px-8" data-reveal>
+          <div className="mx-auto max-w-4xl px-5 sm:px-8" data-reveal>
             <div
-              className="relative overflow-hidden rounded-3xl border px-6 py-10 sm:px-12 sm:py-14"
+              className="theme-surface rounded-3xl border px-6 py-10 sm:px-12 sm:py-14"
               style={{
                 backgroundColor: 'var(--review-card-bg)',
                 borderColor: 'var(--review-card-border)',
@@ -1930,13 +1960,13 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   href={CLINIC.maps}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[var(--indigo)] px-4 py-1.5 text-xs font-semibold text-[var(--indigo-fg)] shadow-sm transition hover:bg-[var(--indigo-hover)]"
+                  className="group inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
                 >
-                  <span className="text-[var(--check-on-active)]" aria-hidden="true">
+                  <span className="text-[var(--star-color)]" aria-hidden="true">
                     ★
                   </span>
                   <span>{t.testimonials.badge}</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
+                  <ArrowUpRight size={13} className="arrow-diag" aria-hidden="true" />
                 </a>
               </div>
 
@@ -2031,10 +2061,10 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   <button
                     type="button"
                     onClick={() => openBooking(card.serviceId)}
-                    className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm font-semibold text-[var(--brand-text)] transition hover:gap-3"
+                    className="group inline-flex min-h-[44px] items-center gap-2 py-2 text-sm font-semibold text-[var(--brand-text)] transition duration-200 cursor-pointer"
                   >
                     <span>{t.care.bookThis}</span>
-                    <ArrowRight size={15} />
+                    <ArrowRight size={15} className="arrow-right" />
                   </button>
                 </div>
               </div>
@@ -2130,7 +2160,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         {/* ====================================================================
             7. Location, Social & Final CTA Footer
            ==================================================================== */}
-        <section id="visit" className="bg-[var(--surface-white)] pt-20 pb-14 sm:pt-28">
+        <section id="visit" className="bg-[var(--visit-band-bg)] pt-20 pb-14 sm:pt-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start" data-reveal>
               {/* Left: Clinic Brand, Map Facade, Address, Social */}
@@ -2143,7 +2173,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   {t.visit.heading}
                 </h2>
 
-                <div className="overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] isolate">
+                <div className="theme-surface overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--visit-card-bg)] isolate">
                   <div className="relative h-[240px] sm:h-[260px] w-full bg-[var(--surface-lavender)]">
                     <iframe
                       title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
@@ -2178,7 +2208,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                         className="btn-outline !min-h-[44px] !px-4 !text-xs"
                       >
                         <span>{t.visit.directions}</span>
-                        <ArrowUpRight size={14} />
+                        <ArrowUpRight size={14} className="arrow-diag" />
                       </a>
                       <a
                         href={CLINIC.phoneHref}
@@ -2208,10 +2238,10 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
+                        className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
                       >
                         <span>{s.label}</span>
-                        <ArrowUpRight size={13} />
+                        <ArrowUpRight size={13} className="arrow-diag" />
                       </a>
                     ))}
                   </div>
@@ -2220,7 +2250,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
 
               {/* Right: Operating Hours Card + First Visit Quick Guide (balances bottom-right space) */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-8">
+                <div className="theme-surface rounded-3xl border border-[var(--hairline)] bg-[var(--visit-card-bg)] p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <Clock size={18} className="text-[var(--brand-text)]" aria-hidden="true" />
@@ -2262,7 +2292,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-7">
+                <div className="theme-surface rounded-3xl border border-[var(--hairline)] bg-[var(--visit-card-bg)] p-6 sm:p-7">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-text)]">
                     {t.visit.firstVisitLabel}
                   </p>
@@ -2294,7 +2324,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                 <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo">
                   <span>{t.visit.ctaBtn}</span>
-                  <ArrowUpRight size={17} />
+                  <ArrowUpRight size={17} className="arrow-diag" />
                 </button>
                 <a href={CLINIC.phoneHref} className="btn-outline bg-[var(--surface-white)]">
                   <span>{t.visit.callBtn}</span>
@@ -2309,19 +2339,28 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       <footer className="hairline-t bg-[var(--canvas)] pt-10 pb-28 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-6 px-5 sm:px-8">
           <div className="flex flex-col gap-3">
-            <picture>
+            <picture className="brand-logo-light self-start">
               <source type="image/webp" srcSet="/images/opt/logo-stacked.webp" />
               <img
                 src="/logo-stacked.png"
                 alt="Lembah Sireh Dental Clinic"
-                className="brand-logo-img h-16 sm:h-20 w-auto self-start"
+                className="h-16 sm:h-20 w-auto"
                 width={100}
                 height={80}
                 loading="lazy"
                 decoding="async"
               />
             </picture>
-            <p className="text-xs text-[var(--muted)]">
+            <img
+              src="/images/opt/logo-stacked-dark.webp"
+              alt="Lembah Sireh Dental Clinic"
+              className="brand-logo-dark h-16 sm:h-20 w-auto self-start"
+              width={100}
+              height={80}
+              loading="lazy"
+              decoding="async"
+            />
+            <p className="text-xs text-[var(--subtle-text)]">
               {CLINIC.name} ({CLINIC.localName}) · KB Waterfront, Kota Bharu, Kelantan
             </p>
           </div>
@@ -2348,19 +2387,19 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
       {/* Mobile Floating Bottom Book a Visit Pill Bar (<768px; hidden when menu drawer or modal is open) */}
       {!mobileMenuOpen && !modalOpen && (
         <div className="fixed inset-x-4 bottom-4 z-40 md:hidden">
-          <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[var(--hairline-subtle)] bg-[var(--header-bg)] p-1.5 shadow-[var(--dock-shadow)] backdrop-blur-md">
+          <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--dock-bg)] p-1.5 shadow-[var(--dock-shadow)] backdrop-blur-md">
             <a
               href={CLINIC.maps}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open Google Maps Directions"
-              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
+              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)]"
             >
               <MapPin size={18} />
             </a>
             <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo flex-1 !min-h-[44px] !text-sm">
               <span>{t.nav.book}</span>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={16} className="arrow-diag" />
             </button>
           </div>
         </div>
