@@ -892,6 +892,10 @@ function TypewriterTestimonial({
 
   return (
     <div className="mx-auto max-w-3xl text-center">
+      <div className="mb-3 flex items-center justify-center gap-1 text-base tracking-[0.22em] text-[var(--blush)]" aria-label="5 stars">
+        ★★★★★
+      </div>
+
       <div
         id="patient-quote-panel"
         role="tabpanel"
@@ -900,19 +904,25 @@ function TypewriterTestimonial({
         className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center"
       >
         <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[var(--ink)] text-balance">
-          “{displayed}
-          {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}”
+          <span className="text-[var(--blush)]" aria-hidden="true">“</span>
+          {displayed}
+          {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}
+          <span className="text-[var(--blush)]" aria-hidden="true">”</span>
         </blockquote>
       </div>
 
-      <p className="mt-5 text-sm font-medium text-[var(--muted)]">{current.detail}</p>
+      <div className="mt-5 flex justify-center">
+        <p className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--canvas)]/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--muted)]">
+          {current.detail}
+        </p>
+      </div>
 
-      <div className="mt-8 flex items-center justify-center gap-3">
+      <div className="mt-7 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={goPrev}
           aria-label="Previous patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--canvas)]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--ink)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
         >
           <ChevronLeft size={18} />
         </button>
@@ -948,7 +958,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goNext}
           aria-label="Next patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--canvas)]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--ink)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
         >
           <ChevronRight size={18} />
         </button>
@@ -959,7 +969,7 @@ function TypewriterTestimonial({
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
             aria-label={paused ? playLabel : pauseLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--muted)] transition hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--muted)] transition hover:border-[var(--indigo)] hover:bg-[var(--indigo)] hover:text-[var(--indigo-fg)] cursor-pointer"
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -1525,14 +1535,14 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
           1. Minimal Sticky Header
          ==================================================================== */}
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
           <a href="#top" className="flex items-center py-1 flex-none" aria-label={CLINIC.name}>
             <picture>
               <source type="image/webp" srcSet="/images/opt/logo-horizontal.webp" />
               <img
                 src="/logo-horizontal.png"
                 alt="Lembah Sireh Dental Clinic"
-                className="brand-logo-img h-9 sm:h-11 w-auto"
+                className="brand-logo-img h-8 sm:h-11 w-auto"
                 width={182}
                 height={44}
                 decoding="async"
@@ -1558,7 +1568,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-none">
             {/* Night / Light Mode Toggle */}
             <button
               type="button"
@@ -1566,9 +1576,9 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               aria-pressed={theme === 'dark'}
               aria-label={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
               title={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
+              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
             >
-              {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+              {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
             </button>
 
             {/* EN | BM Pill Switch */}
@@ -1581,7 +1591,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 type="button"
                 onClick={() => switchLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition ${
                   lang === 'en' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
@@ -1591,7 +1601,7 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
                 type="button"
                 onClick={() => switchLang('bm')}
                 aria-pressed={lang === 'bm'}
-                className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold tracking-wide transition ${
                   lang === 'bm' ? 'bg-[var(--indigo)] text-[var(--indigo-fg)]' : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
                 }`}
               >
@@ -1613,9 +1623,9 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-white)] text-[var(--brand-text)]"
             >
-              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -1891,35 +1901,52 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
         </section>
 
         {/* ====================================================================
-            5. Typewriter Testimonials Spotlight (Lavender-Mist Surface)
+            5. Typewriter Testimonials Spotlight (High-Contrast Framed Stage)
            ==================================================================== */}
-        <section id="reviews" className="hairline-t hairline-b bg-[var(--surface-lavender)] py-20 sm:py-28">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8" data-reveal>
-            <div className="mb-10 flex flex-col items-center gap-3 text-center">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
-                <Sparkles size={13} className="text-[var(--blush)]" aria-hidden="true" />
-                {t.testimonials.eyebrow}
-              </p>
-              <a
-                href={CLINIC.maps}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-4 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-text)]"
-              >
-                <span className="text-[var(--status-closed-text)]" aria-hidden="true">
-                  ★
-                </span>
-                <span>{t.testimonials.badge}</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-            </div>
+        <section
+          id="reviews"
+          className="relative overflow-hidden hairline-t hairline-b bg-[var(--surface-lavender)] py-16 sm:py-24"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundImage: 'var(--review-glow)' }}
+          />
+          <div className="relative mx-auto max-w-4xl px-5 sm:px-8" data-reveal>
+            <div
+              className="relative overflow-hidden rounded-3xl border px-6 py-10 sm:px-12 sm:py-14"
+              style={{
+                backgroundColor: 'var(--review-card-bg)',
+                borderColor: 'var(--review-card-border)',
+                boxShadow: 'var(--review-card-shadow)',
+              }}
+            >
+              <div className="mb-8 flex flex-col items-center gap-3.5 text-center">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
+                  <Sparkles size={13} className="text-[var(--blush)]" aria-hidden="true" />
+                  {t.testimonials.eyebrow}
+                </p>
+                <a
+                  href={CLINIC.maps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[var(--indigo)] px-4 py-1.5 text-xs font-semibold text-[var(--indigo-fg)] shadow-sm transition hover:bg-[var(--indigo-hover)]"
+                >
+                  <span className="text-[var(--check-on-active)]" aria-hidden="true">
+                    ★
+                  </span>
+                  <span>{t.testimonials.badge}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </div>
 
-            <TypewriterTestimonial
-              quotes={t.testimonials.quotes}
-              lang={lang}
-              pauseLabel={t.testimonials.pauseLabel}
-              playLabel={t.testimonials.playLabel}
-            />
+              <TypewriterTestimonial
+                quotes={t.testimonials.quotes}
+                lang={lang}
+                pauseLabel={t.testimonials.pauseLabel}
+                playLabel={t.testimonials.playLabel}
+              />
+            </div>
           </div>
         </section>
 
