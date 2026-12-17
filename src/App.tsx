@@ -419,9 +419,6 @@ const COPY = {
       eyebrow: 'Visit Klinik Gigi Lembah Sireh',
       heading: "Opposite Lotus's Lembah Sireh — gentle, stress-free dental care.",
       mapBadge: "Opposite Lotus's · Tingkat 1",
-      mapFacadeTitle: 'KB Waterfront · Lembah Sireh, Kota Bharu',
-      mapFacadeSub: "Directly opposite Lotus's Lembah Sireh with easy parking right outside.",
-      mapLoadBtn: 'Load Interactive Map',
       addressLabel: 'Clinic Address',
       hoursLabel: 'Operating Hours',
       closedLabel: 'Closed',
@@ -662,9 +659,6 @@ const COPY = {
       eyebrow: 'Datang ke Klinik Gigi Lembah Sireh',
       heading: "Berhadapan Lotus's Lembah Sireh — rawatan pergigian yang lembut dan tanpa rasa risau.",
       mapBadge: "Berhadapan Lotus's · Tingkat 1",
-      mapFacadeTitle: 'KB Waterfront · Lembah Sireh, Kota Bharu',
-      mapFacadeSub: "Betul-betul berhadapan Lotus's Lembah Sireh dengan parkir mudah di hadapan.",
-      mapLoadBtn: 'Muatkan Peta Interaktif',
       addressLabel: 'Alamat Klinik',
       hoursLabel: 'Waktu Operasi',
       closedLabel: 'Tutup',
@@ -1254,7 +1248,6 @@ export default function App() {
   const [careTab, setCareTab] = useState<CareTab>('single');
   const [modalOpen, setModalOpen] = useState(false);
   const [modalService, setModalService] = useState<ServiceId>('scaling');
-  const [mapLoaded, setMapLoaded] = useState(false);
   const [dayInfo, setDayInfo] = useState<DayInfo>(DEFAULT_SSR_DAY_INFO);
 
   const t = COPY[lang];
@@ -1885,44 +1878,14 @@ export default function App() {
 
                 <div className="overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] isolate">
                   <div className="relative h-[240px] sm:h-[260px] w-full bg-[#F2EFF7]">
-                    {mapLoaded ? (
-                      <iframe
-                        title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
-                        src={CLINIC.mapEmbedSrc}
-                        className="h-full w-full border-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#F2EFF7] via-[#FAF9FC] to-[#ECE6F6] p-6 text-center">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 opacity-35"
-                          style={{
-                            backgroundImage:
-                              'radial-gradient(rgba(74,61,131,0.22) 1px, transparent 1px)',
-                            backgroundSize: '20px 20px',
-                          }}
-                        />
-                        <div className="relative z-10 flex flex-col items-center">
-                          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4A3D83] text-white shadow-md">
-                            <MapPin size={22} />
-                          </span>
-                          <p className="mt-3 text-sm font-semibold text-[#1D1A27]">
-                            {t.visit.mapFacadeTitle}
-                          </p>
-                          <p className="mt-1 max-w-xs text-xs text-[#666275]">{t.visit.mapFacadeSub}</p>
-                          <button
-                            type="button"
-                            onClick={() => setMapLoaded(true)}
-                            className="btn-indigo mt-4 !min-h-[42px] !px-5 !py-2 !text-xs"
-                          >
-                            <span>{t.visit.mapLoadBtn}</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                    <iframe
+                      title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
+                      src={CLINIC.mapEmbedSrc}
+                      className="h-full w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
                     <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#4A3D83]/92 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
                       <MapPin size={12} className="text-[#EFA8C1]" aria-hidden="true" />
                       {t.visit.mapBadge}
