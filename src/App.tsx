@@ -290,7 +290,8 @@ const COPY = {
     },
     visit: {
       eyebrow: 'Visit Klinik Gigi Lembah Sireh',
-      heading: 'Calm waterfront clinic in Kota Bharu',
+      heading: "Opposite Lotus's Lembah Sireh — gentle, stress-free dental care.",
+      mapBadge: "Opposite Lotus's · Tingkat 1",
       addressLabel: 'Clinic Address',
       hoursLabel: 'Operating Hours',
       closedLabel: 'Closed',
@@ -517,7 +518,8 @@ const COPY = {
     },
     visit: {
       eyebrow: 'Datang ke Klinik Gigi Lembah Sireh',
-      heading: 'Singgah klinik kami di KB Waterfront, Kota Bharu',
+      heading: "Berhadapan Lotus's Lembah Sireh — rawatan pergigian yang lembut dan tanpa rasa risau.",
+      mapBadge: "Berhadapan Lotus's · Tingkat 1",
       addressLabel: 'Alamat Klinik',
       hoursLabel: 'Waktu Operasi',
       closedLabel: 'Tutup',
@@ -1476,34 +1478,51 @@ export default function App() {
                   {t.visit.heading}
                 </h2>
 
-                <div className="rounded-3xl border border-[rgba(78,61,130,0.12)] bg-[#FAF9FC] p-6 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <MapPin size={18} className="mt-1 flex-none text-[#4A3D83]" />
-                    <div>
-                      <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
-                        {t.visit.addressLabel}
-                      </div>
-                      <p className="mt-1 text-sm font-medium leading-relaxed text-[#1D1A27]">{CLINIC.address}</p>
-                    </div>
+                <div className="overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] isolate">
+                  <div className="relative h-[240px] sm:h-[260px] w-full bg-[#F2EFF7]">
+                    <iframe
+                      title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
+                      src="https://maps.google.com/maps?q=Lembah+Sireh+Dental+Clinic+Kota+Bharu&t=&z=17&ie=UTF8&iwloc=&output=embed"
+                      className="h-full w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
+                    <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#4A3D83]/92 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+                      <MapPin size={12} className="text-[#EFA8C1]" aria-hidden="true" />
+                      {t.visit.mapBadge}
+                    </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <a
-                      href={CLINIC.maps}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-outline !min-h-[42px] !px-4 !text-xs"
-                    >
-                      <span>{t.visit.directions}</span>
-                      <ArrowUpRight size={14} />
-                    </a>
-                    <a
-                      href={CLINIC.phoneHref}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#F2EFF7] px-4 py-2.5 text-xs font-semibold text-[#4A3D83] transition hover:bg-[#4A3D83] hover:text-white"
-                    >
-                      <Phone size={14} />
-                      <span>{CLINIC.phoneDisplay}</span>
-                    </a>
+                  <div className="p-6 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <MapPin size={18} className="mt-1 flex-none text-[#4A3D83]" />
+                      <div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+                          {t.visit.addressLabel}
+                        </div>
+                        <p className="mt-1 text-sm font-medium leading-relaxed text-[#1D1A27]">{CLINIC.address}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <a
+                        href={CLINIC.maps}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-outline !min-h-[42px] !px-4 !text-xs"
+                      >
+                        <span>{t.visit.directions}</span>
+                        <ArrowUpRight size={14} />
+                      </a>
+                      <a
+                        href={CLINIC.phoneHref}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#F2EFF7] px-4 py-2.5 text-xs font-semibold text-[#4A3D83] transition hover:bg-[#4A3D83] hover:text-white"
+                      >
+                        <Phone size={14} />
+                        <span>{CLINIC.phoneDisplay}</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
 
