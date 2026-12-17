@@ -1540,9 +1540,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* Editorial Photography Showcase (Immediate visibility for crisp LCP) */}
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[16/10] md:aspect-auto md:min-h-[450px]">
+          {/* Editorial Photography Showcase (Fixed desktop height eliminates CLS & aligns bottom edges) */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch md:h-[520px]">
+            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[16/10] md:aspect-auto md:h-full">
               <ResponsivePhoto
                 photo={PHOTOS.heroChair}
                 alt="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu"
@@ -1555,8 +1555,8 @@ export default function App() {
               </div>
             </div>
 
-            <div className="md:col-span-4 flex flex-col gap-5">
-              <div className="photo-zoom relative flex-1 overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3] md:aspect-auto md:min-h-[260px]">
+            <div className="md:col-span-4 flex flex-col gap-5 md:h-full">
+              <div className="photo-zoom relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3] md:aspect-auto">
                 <ResponsivePhoto
                   photo={PHOTOS.heroLounge}
                   alt="Lembah Sireh Dental Clinic reception lounge with illuminated wall logo"
