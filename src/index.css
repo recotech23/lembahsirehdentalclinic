@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('Georgia'), local('serif');
+  size-adjust: 76%;
+  ascent-override: 112%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('sans-serif');
+  size-adjust: 103%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 :root {
   --canvas: #FAF9FC;
   --surface-lavender: #F2EFF7;
@@ -9,12 +27,14 @@
   --indigo-soft: rgba(74, 61, 131, 0.08);
   --blush: #EFA8C1;
   --blush-soft: rgba(239, 168, 193, 0.2);
+  --status-closed-text: #9E4362;
   --ink: #1D1A27;
   --muted: #666275;
   --hairline: rgba(74, 61, 131, 0.12);
+  --hairline-subtle: rgba(74, 61, 131, 0.16);
   --hairline-strong: rgba(74, 61, 131, 0.24);
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -41,7 +61,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(241, 153, 181, 0.35);
+  background-color: rgba(239, 168, 193, 0.35);
   color: var(--indigo);
 }
 
@@ -55,6 +75,26 @@ body {
     font-family: var(--font-serif);
     font-weight: 400;
     letter-spacing: -0.02em;
+  }
+
+  /* Accessible Skip Navigation Link */
+  .skip-link {
+    position: fixed;
+    top: -100%;
+    left: 1rem;
+    z-index: 60;
+    border-radius: 999px;
+    background-color: var(--indigo);
+    color: #FFFFFF;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px -10px rgba(74, 61, 131, 0.5);
+    transition: top 0.2s var(--ease-calm);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
   }
 
   /* Crisp hairline divider */
@@ -83,14 +123,14 @@ body {
     font-size: 0.9rem;
     letter-spacing: -0.005em;
     transition: transform 0.35s var(--ease-calm), background-color 0.25s ease, box-shadow 0.35s var(--ease-calm);
-    box-shadow: 0 10px 28px -12px rgba(78, 61, 130, 0.45);
+    box-shadow: 0 10px 28px -12px rgba(74, 61, 131, 0.45);
     cursor: pointer;
   }
 
   .btn-indigo:hover {
     background-color: var(--indigo-hover);
     transform: translateY(-2px);
-    box-shadow: 0 16px 34px -12px rgba(78, 61, 130, 0.55);
+    box-shadow: 0 16px 34px -12px rgba(74, 61, 131, 0.55);
   }
 
   .btn-indigo:active {
@@ -144,7 +184,8 @@ body {
   will-change: transform;
 }
 
-.marquee-viewport:hover .marquee-rail {
+.marquee-viewport:hover .marquee-rail,
+.marquee-viewport:focus-within .marquee-rail {
   animation-play-state: paused;
 }
 
@@ -186,15 +227,24 @@ body {
 
 .service-accordion-inner {
   overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.48s;
 }
 
-/* Editorial Photo Frame Zoom */
+.service-row[data-open="true"] .service-accordion-inner {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+/* Editorial Photo Frame Zoom (Fine-pointer hover only to prevent sticky touch zoom) */
 .photo-zoom img {
   transition: transform 0.75s var(--ease-calm);
 }
 
-.photo-zoom:hover img {
-  transform: scale(1.045);
+@media (hover: hover) and (pointer: fine) {
+  .photo-zoom:hover img {
+    transform: scale(1.045);
+  }
 }
 
 /* Typewriter Cursor */
@@ -213,14 +263,14 @@ body {
   50%, 100% { opacity: 0; }
 }
 
-/* Scroll Reveal Choreography */
-[data-reveal] {
+/* Scroll Reveal Choreography (Progressive enhancement: visible without JS / SSR) */
+html.js-reveal [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
   transition: opacity 0.72s var(--ease-calm), transform 0.78s var(--ease-calm);
 }
 
-[data-reveal].is-visible {
+html.js-reveal [data-reveal].is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
@@ -257,16 +307,18 @@ body {
   }
 
   .marquee-rail {
-    animation-duration: 140s;
+    animation: none;
   }
 
-  [data-reveal] {
+  html.js-reveal [data-reveal] {
     opacity: 1;
     transform: none;
     transition: none;
   }
 
   .service-accordion,
+  .service-accordion-inner,
+  .service-plus-icon,
   .photo-zoom img,
   .btn-indigo,
   .btn-outline,
@@ -277,7 +329,7 @@ body {
   }
 
   .typewriter-cursor {
+    display: none;
     animation: none;
-    opacity: 1;
   }
 }

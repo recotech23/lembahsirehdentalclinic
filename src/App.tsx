@@ -11,7 +11,9 @@ import {
   CreditCard,
   MapPin,
   Menu,
+  Pause,
   Phone,
+  Play,
   Plus,
   Sparkles,
   X,
@@ -33,11 +35,121 @@ const CLINIC = {
   tiktok: 'https://www.tiktok.com/@klinikgigilembahsireh',
   facebook: 'https://www.facebook.com/p/Lembah-Sireh-Dental-Clinic-Kota-Bharu-61571671516912/',
   maps: 'https://share.google/Jv6SgsUVZIs9SnD5l',
+  mapEmbedSrc:
+    'https://maps.google.com/maps?q=Lembah+Sireh+Dental+Clinic+Kota+Bharu&t=&z=17&ie=UTF8&iwloc=&output=embed',
 };
 
-const TIME_SLOTS = ['9:30 AM', '10:30 AM', '11:30 AM', '2:00 PM', '3:30 PM', '4:45 PM'];
+const TIME_SLOTS: Array<{ label: string; minutes: number }> = [
+  { label: '9:30 AM', minutes: 9 * 60 + 30 },
+  { label: '10:30 AM', minutes: 10 * 60 + 30 },
+  { label: '11:30 AM', minutes: 11 * 60 + 30 },
+  { label: '2:00 PM', minutes: 14 * 60 },
+  { label: '3:30 PM', minutes: 15 * 60 + 30 },
+  { label: '4:45 PM', minutes: 16 * 60 + 45 },
+];
 
-function getMalaysiaDayInfo() {
+const LAST_SLOT_MINUTES = TIME_SLOTS[TIME_SLOTS.length - 1].minutes;
+const BOOKING_LEAD_BUFFER_MIN = 15;
+
+interface PhotoMeta {
+  base: string;
+  fallback: string;
+  widths: number[];
+  width: number;
+  height: number;
+}
+
+const PHOTOS: Record<string, PhotoMeta> = {
+  heroChair: {
+    base: '/images/opt/GBP_dental_treatment_chair_room',
+    fallback: '/images/real/GBP_dental_treatment_chair_room.jpg',
+    widths: [480, 800, 1200],
+    width: 1600,
+    height: 1067,
+  },
+  heroLounge: {
+    base: '/images/opt/GBP_waiting_lounge_logo_wall',
+    fallback: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+    widths: [480, 800],
+    width: 1200,
+    height: 1600,
+  },
+  scaling: {
+    base: '/images/opt/GBP_clinic_display_shelf',
+    fallback: '/images/real/GBP_clinic_display_shelf.jpg',
+    widths: [480, 800],
+    width: 1200,
+    height: 1600,
+  },
+  braces: {
+    base: '/images/opt/clinic-team',
+    fallback: '/images/real/clinic-team.jpg',
+    widths: [480, 800],
+    width: 903,
+    height: 1223,
+  },
+  wisdom: {
+    base: '/images/opt/GBP_cbct_xray_room',
+    fallback: '/images/real/GBP_cbct_xray_room.jpg',
+    widths: [480, 800],
+    width: 1200,
+    height: 1600,
+  },
+  checkup: {
+    base: '/images/opt/GBP_waiting_room_seating',
+    fallback: '/images/real/GBP_waiting_room_seating.jpg',
+    widths: [480, 800],
+    width: 1200,
+    height: 1600,
+  },
+};
+
+function ResponsivePhoto({
+  photo,
+  alt,
+  sizes,
+  className,
+  priority = false,
+}: {
+  photo: PhotoMeta;
+  alt: string;
+  sizes: string;
+  className: string;
+  priority?: boolean;
+}) {
+  const webpSrcSet = photo.widths.map((w) => `${photo.base}-${w}w.webp ${w}w`).join(', ');
+  return (
+    <picture className="block h-full w-full">
+      <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+      <img
+        src={photo.fallback}
+        alt={alt}
+        width={photo.width}
+        height={photo.height}
+        className={className}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+      />
+    </picture>
+  );
+}
+
+interface DayInfo {
+  day: number;
+  isOpen: boolean;
+  minutes: number;
+  hydrated: boolean;
+}
+
+const DEFAULT_SSR_DAY_INFO: DayInfo = {
+  day: 1,
+  isOpen: true,
+  minutes: 10 * 60,
+  hydrated: false,
+};
+
+function getMalaysiaDayInfo(): DayInfo {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kuala_Lumpur',
@@ -54,18 +166,22 @@ function getMalaysiaDayInfo() {
   const day = dayMap[map.weekday] ?? now.getDay();
   const minutes = (parseInt(map.hour ?? '0', 10) % 24) * 60 + parseInt(map.minute ?? '0', 10);
   const isOpen = day !== 2 && minutes >= 9 * 60 + 30 && minutes < 18 * 60;
-  return { day, isOpen, minutes };
+  return { day, isOpen, minutes, hydrated: true };
 }
 
-function getUpcomingDays(lang: Lang) {
-  const days: Array<{
-    key: string;
-    shortDay: string;
-    dateNum: string;
-    fullLabel: string;
-    isTuesday: boolean;
-  }> = [];
+interface UpcomingDay {
+  key: string;
+  shortDay: string;
+  dateNum: string;
+  fullLabel: string;
+  isTuesday: boolean;
+  isToday: boolean;
+  isDisabled: boolean;
+  disabledReason: 'tuesday' | 'ended' | null;
+}
 
+function getUpcomingDays(lang: Lang, currentMinutes: number): UpcomingDay[] {
+  const days: UpcomingDay[] = [];
   const locale = lang === 'bm' ? 'ms-MY' : 'en-MY';
   const now = new Date();
 
@@ -76,6 +192,10 @@ function getUpcomingDays(lang: Lang) {
       weekday: 'short',
     }).format(d);
     const isTuesday = weekdayEn === 'Tue';
+    const isToday = i === 0;
+    const isTodayEnded = isToday && !isTuesday && currentMinutes + BOOKING_LEAD_BUFFER_MIN >= LAST_SLOT_MINUTES;
+    const isDisabled = isTuesday || isTodayEnded;
+    const disabledReason = isTuesday ? 'tuesday' : isTodayEnded ? 'ended' : null;
 
     const shortDay = new Intl.DateTimeFormat(locale, {
       timeZone: 'Asia/Kuala_Lumpur',
@@ -99,6 +219,9 @@ function getUpcomingDays(lang: Lang) {
       dateNum,
       fullLabel,
       isTuesday,
+      isToday,
+      isDisabled,
+      disabledReason,
     });
   }
   return days;
@@ -106,6 +229,7 @@ function getUpcomingDays(lang: Lang) {
 
 const COPY = {
   en: {
+    skipLink: 'Skip to main content',
     nav: {
       treatments: 'Treatments',
       approach: 'Approach',
@@ -114,7 +238,8 @@ const COPY = {
       book: 'Book a Visit',
     },
     hero: {
-      eyebrow: '★ 4.8 Rated (106 Reviews) · KB Waterfront, Kota Bharu',
+      eyebrowBase: '4.8 Rated (106 Reviews) · KB Waterfront',
+      eyebrowCity: ', Kota Bharu',
       openNow: 'Open Today until 6:00 PM',
       closedTue: 'Closed Tuesdays · Opens Wed 9:30 AM',
       closedNow: 'Opens 9:30 AM – 6:00 PM (Closed Tue)',
@@ -123,7 +248,7 @@ const COPY = {
       headlineLine2: '— so every visit feels calm.',
       subcopy:
         'Whether it’s your first scaling in years, braces, or a wisdom tooth check, our friendly doctors at KB Waterfront explain every step patiently before we begin.',
-      primaryCta: 'Book Your Visit',
+      primaryCta: 'Book a Visit',
       secondaryCta: 'Explore Treatments',
       photoCaption: 'No 29-J (PT374), Tingkat 1 · KB Waterfront, Kota Bharu',
       sideCardQuote: '“Informative staff & thorough explanations — zero rush.”',
@@ -157,7 +282,7 @@ const COPY = {
             'Clear explanation of gum & enamel health',
             'Polished, fresh finish with zero rushing',
           ],
-          image: '/images/real/GBP_clinic_display_shelf.jpg',
+          photoKey: 'scaling',
           imageAlt: 'Oral care display shelf and clinical credentials inside Lembah Sireh Dental Clinic',
         },
         {
@@ -173,7 +298,7 @@ const COPY = {
             'Transparent upfront consultation & monthly rhythm',
             'Friendly adjustment visits at our KB Waterfront clinic',
           ],
-          image: '/images/real/clinic-team.jpg',
+          photoKey: 'braces',
           imageAlt: 'Dr. Yinnie Goh and the Lembah Sireh Dental Clinic team in front of the clinic logo wall',
         },
         {
@@ -189,7 +314,7 @@ const COPY = {
             'Deep local numbing verified before beginning',
             'Simple aftercare guide for smooth healing',
           ],
-          image: '/images/real/GBP_cbct_xray_room.jpg',
+          photoKey: 'wisdom',
           imageAlt: 'On-site digital dental X-ray and OPG imaging room at Lembah Sireh Dental Clinic',
         },
         {
@@ -205,15 +330,17 @@ const COPY = {
             'Natural-shade composite fillings that blend right in',
             'No surprises — clear guidance before any procedure',
           ],
-          image: '/images/real/GBP_waiting_room_seating.jpg',
+          photoKey: 'checkup',
           imageAlt: 'Calm, warm-lit waiting lounge inside Lembah Sireh Dental Clinic at KB Waterfront',
         },
       ],
     },
     testimonials: {
       eyebrow: 'Patient Voices · Kota Bharu',
-      badge: '4.8★ on Google · 106 Reviews',
+      badge: '4.8 on Google · 106 Reviews',
       readAll: 'Read on Google Maps',
+      pauseLabel: 'Pause auto-advancing quotes',
+      playLabel: 'Resume auto-advancing quotes',
       quotes: [
         {
           text: 'Dr. explained everything patiently before starting — zero panic.',
@@ -292,9 +419,18 @@ const COPY = {
       eyebrow: 'Visit Klinik Gigi Lembah Sireh',
       heading: "Opposite Lotus's Lembah Sireh — gentle, stress-free dental care.",
       mapBadge: "Opposite Lotus's · Tingkat 1",
+      mapFacadeTitle: 'KB Waterfront · Lembah Sireh, Kota Bharu',
+      mapFacadeSub: "Directly opposite Lotus's Lembah Sireh with easy parking right outside.",
+      mapLoadBtn: 'Load Interactive Map',
       addressLabel: 'Clinic Address',
       hoursLabel: 'Operating Hours',
       closedLabel: 'Closed',
+      firstVisitLabel: 'Good to Know Before You Visit',
+      firstVisitPoints: [
+        "Easy ground-level parking right outside KB Waterfront (opposite Lotus's)",
+        'Bilingual doctors & friendly team (English & Bahasa Melayu)',
+        'Upfront fee discussion before treatment — Debit Card & NFC accepted',
+      ],
       days: [
         { idx: 1, name: 'Monday', time: '9:30 AM – 6:00 PM', closed: false },
         { idx: 2, name: 'Tuesday', time: 'Closed', closed: true },
@@ -309,7 +445,7 @@ const COPY = {
       ctaEyebrow: 'Appointments Recommended · Kota Bharu',
       ctaTitle: 'Ready for a calmer, clearly explained dental visit?',
       ctaSub: 'Reserve your preferred treatment and time slot in two quick steps — confirmed directly on WhatsApp.',
-      ctaBtn: 'Book Your Visit',
+      ctaBtn: 'Book a Visit',
       callBtn: 'Call +60 11-3752 1600',
     },
     modal: {
@@ -320,7 +456,9 @@ const COPY = {
       focusLabel: 'Treatment focus',
       dayLabel: 'Preferred day (Closed Tuesdays)',
       closedShort: 'Closed',
+      endedShort: 'Ended',
       timeLabel: 'Preferred time (9:30 AM – 6:00 PM)',
+      pastSlotHint: 'Past times for today are automatically disabled.',
       nextBtn: 'Continue to Details',
       backBtn: 'Edit slot',
       nameLabel: 'Your name',
@@ -334,6 +472,7 @@ const COPY = {
   },
 
   bm: {
+    skipLink: 'Langkau ke kandungan utama',
     nav: {
       treatments: 'Rawatan',
       approach: 'Kenapa Kami',
@@ -342,7 +481,8 @@ const COPY = {
       book: 'Booking Slot',
     },
     hero: {
-      eyebrow: '★ 4.8 di Google (106 Review) · KB Waterfront, Kota Bharu',
+      eyebrowBase: '4.8 di Google (106 Review) · KB Waterfront',
+      eyebrowCity: ', Kota Bharu',
       openNow: 'Buka Hari Ini sampai 6:00 PTG',
       closedTue: 'Tutup Hari Selasa · Buka Rabu 9:30 PG',
       closedNow: 'Buka 9:30 PG – 6:00 PTG (Tutup Selasa)',
@@ -351,7 +491,7 @@ const COPY = {
       headlineLine2: '— baru hati rasa tenang.',
       subcopy:
         'Nak cuci gigi, buat braces, atau cabut gigi bongsu? Jangan risau — doktor dan staf kami di KB Waterfront akan terangkan semua dulu sebelum mula, ikut keselesaan anda.',
-      primaryCta: 'Booking Slot Sekarang',
+      primaryCta: 'Booking Slot',
       secondaryCta: 'Tengok Rawatan',
       photoCaption: 'No 29-J (PT374), Tingkat 1 · KB Waterfront, Kota Bharu',
       sideCardQuote: '“Doktor dan staf sangat friendly, terangkan satu-satu — tak rasa tergesa langsung.”',
@@ -385,7 +525,7 @@ const COPY = {
             'Penerangan jelas tentang keadaan gusi & gigi anda',
             'Gigi rasa bersih dan segar tanpa rasa tergesa',
           ],
-          image: '/images/real/GBP_clinic_display_shelf.jpg',
+          photoKey: 'scaling',
           imageAlt: 'Rak penjagaan oral dan sijil klinikal di dalam Klinik Gigi Lembah Sireh',
         },
         {
@@ -401,7 +541,7 @@ const COPY = {
             'Penerangan kos yang jelas & jadual bulanan teratur',
             'Sesi follow-up mesra di klinik KB Waterfront kami',
           ],
-          image: '/images/real/clinic-team.jpg',
+          photoKey: 'braces',
           imageAlt: 'Dr. Yinnie Goh dan pasukan Klinik Gigi Lembah Sireh di ruang sambutan klinik',
         },
         {
@@ -417,7 +557,7 @@ const COPY = {
             'Bius dipastikan betul-betul kebas supaya anda selesa',
             'Panduan jaga luka yang ringkas untuk cepat sembuh',
           ],
-          image: '/images/real/GBP_cbct_xray_room.jpg',
+          photoKey: 'wisdom',
           imageAlt: 'Bilik X-ray pergigian digital di Klinik Gigi Lembah Sireh',
         },
         {
@@ -433,15 +573,17 @@ const COPY = {
             'Tampalan komposit sewarna gigi yang nampak natural',
             'Tiada caj tersembunyi — tahu anggaran kos sebelum mula',
           ],
-          image: '/images/real/GBP_waiting_room_seating.jpg',
+          photoKey: 'checkup',
           imageAlt: 'Ruang menunggu yang tenang dan moden di Klinik Gigi Lembah Sireh KB Waterfront',
         },
       ],
     },
     testimonials: {
       eyebrow: 'Apa Kata Pesakit · Kota Bharu',
-      badge: '4.8★ di Google · 106 Review',
+      badge: '4.8 di Google · 106 Review',
       readAll: 'Baca di Google Maps',
+      pauseLabel: 'Hentikan pusingan testimoni automatik',
+      playLabel: 'Sambung pusingan testimoni automatik',
       quotes: [
         {
           text: 'Doktor terangkan satu-satu dengan sabar sebelum mula — langsung tak rasa panik.',
@@ -520,9 +662,18 @@ const COPY = {
       eyebrow: 'Datang ke Klinik Gigi Lembah Sireh',
       heading: "Berhadapan Lotus's Lembah Sireh — rawatan pergigian yang lembut dan tanpa rasa risau.",
       mapBadge: "Berhadapan Lotus's · Tingkat 1",
+      mapFacadeTitle: 'KB Waterfront · Lembah Sireh, Kota Bharu',
+      mapFacadeSub: "Betul-betul berhadapan Lotus's Lembah Sireh dengan parkir mudah di hadapan.",
+      mapLoadBtn: 'Muatkan Peta Interaktif',
       addressLabel: 'Alamat Klinik',
       hoursLabel: 'Waktu Operasi',
       closedLabel: 'Tutup',
+      firstVisitLabel: 'Info Ringkas Sebelum Datang',
+      firstVisitPoints: [
+        "Parkir mudah di hadapan KB Waterfront (berhadapan Lotus's)",
+        'Doktor & staf mesra dwibahasa (Bahasa Melayu & English)',
+        'Penerangan anggaran kos sebelum rawatan — terima Kad Debit & NFC',
+      ],
       days: [
         { idx: 1, name: 'Isnin', time: '9:30 PG – 6:00 PTG', closed: false },
         { idx: 2, name: 'Selasa', time: 'Tutup', closed: true },
@@ -537,7 +688,7 @@ const COPY = {
       ctaEyebrow: 'Digalakkan Booking Awal · Kota Bharu',
       ctaTitle: 'Nak datang check-up atau cuci gigi tanpa rasa takut?',
       ctaSub: 'Pilih rawatan dan masa yang sesuai dalam 2 langkah mudah — terus masuk WhatsApp untuk kaunter kami sahkan slot.',
-      ctaBtn: 'Booking Slot Sekarang',
+      ctaBtn: 'Booking Slot',
       callBtn: 'Call +60 11-3752 1600',
     },
     modal: {
@@ -548,7 +699,9 @@ const COPY = {
       focusLabel: 'Jenis rawatan',
       dayLabel: 'Pilih hari (Klinik tutup setiap Selasa)',
       closedShort: 'Tutup',
+      endedShort: 'Tamat',
       timeLabel: 'Pilih masa (9:30 PG – 6:00 PTG)',
+      pastSlotHint: 'Masa yang telah berlalu hari ini ditutup secara automatik.',
       nextBtn: 'Seterusnya',
       backBtn: 'Tukar slot',
       nameLabel: 'Nama anda',
@@ -565,13 +718,19 @@ const COPY = {
 function TypewriterTestimonial({
   quotes,
   lang,
+  pauseLabel,
+  playLabel,
 }: {
   quotes: Array<{ text: string; detail: string }>;
   lang: Lang;
+  pauseLabel: string;
+  playLabel: string;
 }) {
   const [index, setIndex] = useState(0);
-  const [displayed, setDisplayed] = useState('');
+  const [displayed, setDisplayed] = useState(quotes[0]?.text ?? '');
+  const [isTyping, setIsTyping] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -586,11 +745,13 @@ function TypewriterTestimonial({
   useEffect(() => {
     if (reduced) {
       setDisplayed(current.text);
+      setIsTyping(false);
       return;
     }
 
     let charIdx = 0;
     setDisplayed('');
+    setIsTyping(true);
     let advanceTimer: number | undefined;
 
     const typeTimer = window.setInterval(() => {
@@ -598,9 +759,12 @@ function TypewriterTestimonial({
       setDisplayed(current.text.slice(0, charIdx));
       if (charIdx >= current.text.length) {
         window.clearInterval(typeTimer);
-        advanceTimer = window.setTimeout(() => {
-          setIndex((prev) => (prev + 1) % quotes.length);
-        }, 4200);
+        setIsTyping(false);
+        if (!paused) {
+          advanceTimer = window.setTimeout(() => {
+            setIndex((prev) => (prev + 1) % quotes.length);
+          }, 4200);
+        }
       }
     }, 32);
 
@@ -608,45 +772,72 @@ function TypewriterTestimonial({
       window.clearInterval(typeTimer);
       if (advanceTimer) window.clearTimeout(advanceTimer);
     };
-  }, [current.text, quotes.length, reduced, lang]);
+  }, [current.text, quotes.length, reduced, lang, paused]);
 
   const goPrev = () => setIndex((prev) => (prev - 1 + quotes.length) % quotes.length);
   const goNext = () => setIndex((prev) => (prev + 1) % quotes.length);
 
+  const onTabKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    }
+  };
+
   return (
     <div className="mx-auto max-w-3xl text-center">
-      <div className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center">
-        <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[#1D1A27]">
+      <div
+        id="patient-quote-panel"
+        role="tabpanel"
+        aria-live="polite"
+        aria-atomic="true"
+        className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center"
+      >
+        <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[#1D1A27] text-balance">
           “{displayed}
-          <span className="typewriter-cursor" aria-hidden="true" />”
+          {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}”
         </blockquote>
       </div>
 
       <p className="mt-5 text-sm font-medium text-[#666275]">{current.detail}</p>
 
-      <div className="mt-8 flex items-center justify-center gap-4">
+      <div className="mt-8 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={goPrev}
           aria-label="Previous patient quote"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(78,61,130,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
         >
           <ChevronLeft size={18} />
         </button>
 
-        <div className="flex items-center gap-2" role="tablist" aria-label="Select patient quote">
+        <div
+          className="flex items-center gap-0.5"
+          role="tablist"
+          aria-label="Select patient quote"
+          onKeyDown={onTabKeyDown}
+        >
           {quotes.map((q, i) => (
             <button
               key={q.text}
               type="button"
               role="tab"
               aria-selected={i === index}
+              aria-controls="patient-quote-panel"
               aria-label={`Quote ${i + 1}`}
               onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === index ? 'w-7 bg-[#4A3D83]' : 'w-2 bg-[#EFA8C1]/65 hover:bg-[#EFA8C1]'
-              }`}
-            />
+              className="group inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1 cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2 rounded-full transition-all duration-300 ${
+                  i === index ? 'w-7 bg-[#4A3D83]' : 'w-2 bg-[#EFA8C1]/75 group-hover:bg-[#EFA8C1]'
+                }`}
+              />
+            </button>
           ))}
         </div>
 
@@ -654,10 +845,22 @@ function TypewriterTestimonial({
           type="button"
           onClick={goNext}
           aria-label="Next patient quote"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(78,61,130,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#4A3D83] transition hover:border-[#4A3D83] hover:bg-[#FAF9FC]"
         >
           <ChevronRight size={18} />
         </button>
+
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label={paused ? playLabel : pauseLabel}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.18)] bg-white text-[#666275] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -668,45 +871,111 @@ function BookingModal({
   onClose,
   initialService,
   lang,
+  dayInfo,
 }: {
   open: boolean;
   onClose: () => void;
   initialService: ServiceId;
   lang: Lang;
+  dayInfo: DayInfo;
 }) {
   const t = COPY[lang];
-  const upcomingDays = useMemo(() => getUpcomingDays(lang), [lang]);
-  const firstOpenDay = useMemo(() => upcomingDays.find((d) => !d.isTuesday)?.fullLabel ?? '', [upcomingDays]);
+  const upcomingDays = useMemo(() => getUpcomingDays(lang, dayInfo.minutes), [lang, dayInfo.minutes]);
+  const firstOpenDayObj = useMemo(() => upcomingDays.find((d) => !d.isDisabled), [upcomingDays]);
+  const firstOpenDay = firstOpenDayObj?.fullLabel ?? '';
 
   const [step, setStep] = useState<1 | 2>(1);
   const [serviceId, setServiceId] = useState<ServiceId>(initialService);
   const [selectedDay, setSelectedDay] = useState<string>(firstOpenDay);
-  const [selectedTime, setSelectedTime] = useState<string>(TIME_SLOTS[0]);
+  const [selectedTime, setSelectedTime] = useState<string>(TIME_SLOTS[0].label);
   const [patientName, setPatientName] = useState('');
   const [comfortNote, setComfortNote] = useState('');
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (open) {
-      setServiceId(initialService);
-      setStep(1);
-      if (!selectedDay || !upcomingDays.some((d) => d.fullLabel === selectedDay && !d.isTuesday)) {
-        setSelectedDay(firstOpenDay);
-      }
-    }
-  }, [open, initialService, firstOpenDay, selectedDay, upcomingDays]);
+  const selectedDayObj = useMemo(
+    () => upcomingDays.find((d) => d.fullLabel === selectedDay) ?? firstOpenDayObj,
+    [upcomingDays, selectedDay, firstOpenDayObj]
+  );
 
+  const isSlotDisabled = (slotMinutes: number, dayObj: UpcomingDay | undefined) => {
+    if (!dayObj || !dayObj.isToday) return false;
+    return slotMinutes <= dayInfo.minutes + BOOKING_LEAD_BUFFER_MIN;
+  };
+
+  // Sync valid day & valid future time slot when modal opens or time updates
   useEffect(() => {
     if (!open) return;
+    setServiceId(initialService);
+    setStep(1);
+    const validDay = upcomingDays.find((d) => d.fullLabel === selectedDay && !d.isDisabled) ?? firstOpenDayObj;
+    if (validDay && validDay.fullLabel !== selectedDay) {
+      setSelectedDay(validDay.fullLabel);
+    }
+    const validSlot =
+      TIME_SLOTS.find((s) => s.label === selectedTime && !isSlotDisabled(s.minutes, validDay)) ??
+      TIME_SLOTS.find((s) => !isSlotDisabled(s.minutes, validDay)) ??
+      TIME_SLOTS[0];
+    if (validSlot && validSlot.label !== selectedTime) {
+      setSelectedTime(validSlot.label);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialService, firstOpenDay]);
+
+  // Whenever user changes selectedDay, make sure selectedTime is not in the past
+  useEffect(() => {
+    if (!open || !selectedDayObj) return;
+    const currentSlot = TIME_SLOTS.find((s) => s.label === selectedTime);
+    if (!currentSlot || isSlotDisabled(currentSlot.minutes, selectedDayObj)) {
+      const nextValid = TIME_SLOTS.find((s) => !isSlotDisabled(s.minutes, selectedDayObj));
+      if (nextValid) setSelectedTime(nextValid.label);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDay, open, dayInfo.minutes]);
+
+  // Focus trap, body scroll lock, Escape close, and focus restoration
+  useEffect(() => {
+    if (!open) return;
+    openerRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 30);
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      openerRef.current?.focus?.();
     };
   }, [open, onClose]);
 
@@ -740,6 +1009,9 @@ function BookingModal({
     onClose();
   };
 
+  const hasDisabledTodaySlots =
+    Boolean(selectedDayObj?.isToday) && TIME_SLOTS.some((s) => isSlotDisabled(s.minutes, selectedDayObj));
+
   return (
     <div
       className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1D1A27]/45 p-0 sm:p-4 backdrop-blur-sm"
@@ -749,7 +1021,8 @@ function BookingModal({
       onClick={onClose}
     >
       <div
-        className="modal-card relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF9FC] p-6 sm:p-8 shadow-2xl border border-[rgba(78,61,130,0.14)]"
+        ref={dialogRef}
+        className="modal-card relative w-full max-w-xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF9FC] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl border border-[rgba(74,61,131,0.14)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
@@ -765,10 +1038,11 @@ function BookingModal({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[rgba(78,61,130,0.14)] bg-white text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
           >
             <X size={18} />
           </button>
@@ -786,9 +1060,9 @@ function BookingModal({
           <div className="mt-6 space-y-6">
             {/* Focus selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
                 {t.modal.focusLabel}
-              </label>
+              </p>
               <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {t.services.items.map((item) => {
                   const active = item.id === serviceId;
@@ -797,10 +1071,11 @@ function BookingModal({
                       key={item.id}
                       type="button"
                       onClick={() => setServiceId(item.id)}
-                      className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                      aria-pressed={active}
+                      className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
                         active
                           ? 'border-[#4A3D83] bg-[#4A3D83] text-white shadow-sm'
-                          : 'border-[rgba(78,61,130,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/50'
+                          : 'border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/50'
                       }`}
                     >
                       <span>{item.title}</span>
@@ -811,35 +1086,43 @@ function BookingModal({
               </div>
             </div>
 
-            {/* Day selector (Tuesdays grayed out / disabled) */}
+            {/* Day selector (Tuesdays & ended today grayed out / disabled) */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
                 {t.modal.dayLabel}
-              </label>
+              </p>
               <div className="mt-2.5 grid grid-cols-4 sm:grid-cols-7 gap-2">
                 {upcomingDays.map((day) => {
-                  const active = !day.isTuesday && selectedDay === day.fullLabel;
+                  const active = !day.isDisabled && selectedDay === day.fullLabel;
+                  const subTag =
+                    day.disabledReason === 'tuesday'
+                      ? t.modal.closedShort
+                      : day.disabledReason === 'ended'
+                      ? t.modal.endedShort
+                      : null;
+
                   return (
                     <button
                       key={day.key}
                       type="button"
-                      disabled={day.isTuesday}
+                      disabled={day.isDisabled}
+                      aria-pressed={active}
                       onClick={() => setSelectedDay(day.fullLabel)}
-                      aria-label={day.isTuesday ? `${day.fullLabel} — Closed` : day.fullLabel}
-                      className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition ${
-                        day.isTuesday
-                          ? 'cursor-not-allowed border-dashed border-[rgba(78,61,130,0.12)] bg-[#F2EFF7]/60 text-[#666275]/55'
+                      aria-label={subTag ? `${day.fullLabel} — ${subTag}` : day.fullLabel}
+                      className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition ${
+                        day.isDisabled
+                          ? 'cursor-not-allowed border-dashed border-[rgba(74,61,131,0.14)] bg-[#F2EFF7]/70 text-[#666275]/65'
                           : active
                           ? 'border-[#4A3D83] bg-[#4A3D83] text-white shadow-sm'
-                          : 'border-[rgba(78,61,130,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/60'
+                          : 'border-[rgba(74,61,131,0.14)] bg-white text-[#1D1A27] hover:border-[#4A3D83]/60'
                       }`}
                     >
                       <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
                         {day.shortDay}
                       </span>
                       <span className="mt-0.5 text-xs font-bold">{day.dateNum}</span>
-                      {day.isTuesday && (
-                        <span className="mt-0.5 text-[10px] font-semibold text-[#C86E8C]">{t.modal.closedShort}</span>
+                      {subTag && (
+                        <span className="mt-0.5 text-[10px] font-semibold text-[#9E4362]">{subTag}</span>
                       )}
                     </button>
                   );
@@ -849,28 +1132,36 @@ function BookingModal({
 
             {/* Time slot selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
+              <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
                 {t.modal.timeLabel}
-              </label>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              </p>
+              <div className="mt-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {TIME_SLOTS.map((slot) => {
-                  const active = selectedTime === slot;
+                  const disabled = isSlotDisabled(slot.minutes, selectedDayObj);
+                  const active = !disabled && selectedTime === slot.label;
                   return (
                     <button
-                      key={slot}
+                      key={slot.label}
                       type="button"
-                      onClick={() => setSelectedTime(slot)}
-                      className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                        active
+                      disabled={disabled}
+                      aria-pressed={active}
+                      onClick={() => setSelectedTime(slot.label)}
+                      className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition ${
+                        disabled
+                          ? 'cursor-not-allowed border-dashed border-[rgba(74,61,131,0.12)] bg-[#F2EFF7]/60 text-[#666275]/50 line-through'
+                          : active
                           ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
-                          : 'border-[rgba(78,61,130,0.16)] bg-white text-[#1D1A27] hover:border-[#4A3D83]'
+                          : 'border-[rgba(74,61,131,0.16)] bg-white text-[#1D1A27] hover:border-[#4A3D83]'
                       }`}
                     >
-                      {slot}
+                      {slot.label}
                     </button>
                   );
                 })}
               </div>
+              {hasDisabledTodaySlots && (
+                <p className="mt-2 text-xs text-[#666275]">{t.modal.pastSlotHint}</p>
+              )}
             </div>
 
             <div className="pt-2">
@@ -883,7 +1174,7 @@ function BookingModal({
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {/* Selected summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(78,61,130,0.14)] bg-[#F2EFF7] px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] px-4 py-3 text-sm">
               <div className="space-y-0.5">
                 <div className="font-semibold text-[#4A3D83]">{chosenServiceTitle}</div>
                 <div className="text-xs text-[#666275]">
@@ -893,7 +1184,7 @@ function BookingModal({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#4A3D83] border border-[rgba(78,61,130,0.14)] hover:border-[#4A3D83]"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#4A3D83] border border-[rgba(74,61,131,0.14)] hover:border-[#4A3D83]"
               >
                 <ArrowLeft size={13} />
                 {t.modal.backBtn}
@@ -912,7 +1203,7 @@ function BookingModal({
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
                 placeholder={t.modal.namePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[rgba(78,61,130,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[rgba(74,61,131,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
               />
             </div>
 
@@ -926,7 +1217,7 @@ function BookingModal({
                 value={comfortNote}
                 onChange={(e) => setComfortNote(e.target.value)}
                 placeholder={t.modal.notePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[rgba(78,61,130,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
+                className="mt-2 w-full rounded-2xl border border-[rgba(74,61,131,0.2)] bg-white px-4 py-3 text-sm text-[#1D1A27] placeholder:text-[#666275]/60 focus:border-[#4A3D83] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {t.modal.quickNotes.map((chip) => (
@@ -934,7 +1225,7 @@ function BookingModal({
                     key={chip}
                     type="button"
                     onClick={() => setComfortNote(chip)}
-                    className="rounded-full border border-[rgba(78,61,130,0.14)] bg-white px-3 py-1 text-xs font-medium text-[#666275] transition hover:border-[#EFA8C1] hover:text-[#4A3D83]"
+                    className="min-h-[34px] rounded-full border border-[rgba(74,61,131,0.14)] bg-white px-3 py-1.5 text-xs font-medium text-[#666275] transition hover:border-[#EFA8C1] hover:text-[#4A3D83]"
                   >
                     + {chip}
                   </button>
@@ -963,39 +1254,96 @@ export default function App() {
   const [careTab, setCareTab] = useState<CareTab>('single');
   const [modalOpen, setModalOpen] = useState(false);
   const [modalService, setModalService] = useState<ServiceId>('scaling');
-  const [dayInfo, setDayInfo] = useState(() => getMalaysiaDayInfo());
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const [dayInfo, setDayInfo] = useState<DayInfo>(DEFAULT_SSR_DAY_INFO);
 
   const t = COPY[lang];
+
+  // Hydrate persisted language preference from URL query or localStorage
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get('lang');
+      const stored = window.localStorage.getItem('lsdc_lang');
+      if (qLang === 'bm' || qLang === 'en') {
+        setLang(qLang);
+      } else if (stored === 'bm' || stored === 'en') {
+        setLang(stored);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const switchLang = (next: Lang) => {
+    setLang(next);
+    try {
+      window.localStorage.setItem('lsdc_lang', next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
   }, [lang]);
 
+  // Live Malaysia timezone clock synced after hydration
   useEffect(() => {
+    setDayInfo(getMalaysiaDayInfo());
     const interval = window.setInterval(() => setDayInfo(getMalaysiaDayInfo()), 60000);
     return () => window.clearInterval(interval);
   }, []);
 
-  // Scroll Reveal Observer
+  // Scroll Reveal Observer with progressive enhancement & anchor-jump safety net
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const revealVisibleOrPassed = () => {
+      const thresholdY = window.innerHeight * 0.98;
+      els.forEach((el) => {
+        if (!el.classList.contains('is-visible')) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= thresholdY) {
+            el.classList.add('is-visible');
+          }
+        }
+      });
+    };
+
     if (!('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('is-visible'));
       return;
     }
+
+    // Mark already-in-view elements before enabling CSS reveal hiding
+    revealVisibleOrPassed();
+    document.documentElement.classList.add('js-reveal');
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             entry.target.classList.add('is-visible');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -16px 0px' }
     );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    els.forEach((el) => {
+      if (!el.classList.contains('is-visible')) observer.observe(el);
+    });
+
+    const onHashOrScrollFallback = () => revealVisibleOrPassed();
+    window.addEventListener('hashchange', onHashOrScrollFallback);
+    window.addEventListener('scroll', onHashOrScrollFallback, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', onHashOrScrollFallback);
+      window.removeEventListener('scroll', onHashOrScrollFallback);
+    };
   }, []);
 
   const openBooking = (service: ServiceId = 'scaling') => {
@@ -1012,21 +1360,36 @@ export default function App() {
 
   const activeCareCards = careTab === 'single' ? t.care.singleCards : t.care.planCards;
 
+  const onCareTabKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setCareTab((prev) => (prev === 'single' ? 'plans' : 'single'));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF9FC] text-[#1D1A27]">
+      <a href="#top" className="skip-link">
+        {t.skipLink}
+      </a>
+
       {/* ====================================================================
           1. Minimal Sticky Header
          ==================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(78,61,130,0.12)] bg-[#FAF9FC]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[rgba(74,61,131,0.12)] bg-[#FAF9FC]/92 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#top" className="flex items-center py-1 flex-none" aria-label={CLINIC.name}>
-            <img
-              src="/logo-horizontal.png"
-              alt="Lembah Sireh Dental Clinic"
-              className="h-9 sm:h-11 w-auto"
-              width={182}
-              height={44}
-            />
+            <picture>
+              <source type="image/webp" srcSet="/images/opt/logo-horizontal.webp" />
+              <img
+                src="/logo-horizontal.png"
+                alt="Lembah Sireh Dental Clinic"
+                className="h-9 sm:h-11 w-auto"
+                width={182}
+                height={44}
+                decoding="async"
+              />
+            </picture>
           </a>
 
           <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8 text-sm font-medium text-[#666275]">
@@ -1047,15 +1410,15 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             {/* EN | BM Pill Switch */}
             <div
-              className="inline-flex items-center rounded-full border border-[rgba(78,61,130,0.14)] bg-[#F2EFF7] p-0.5"
+              className="inline-flex items-center rounded-full border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] p-0.5"
               role="group"
               aria-label="Language switcher"
             >
               <button
                 type="button"
-                onClick={() => setLang('en')}
+                onClick={() => switchLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`rounded-full px-2.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
                   lang === 'en' ? 'bg-[#4A3D83] text-white' : 'text-[#666275] hover:text-[#4A3D83]'
                 }`}
               >
@@ -1063,9 +1426,9 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => setLang('bm')}
+                onClick={() => switchLang('bm')}
                 aria-pressed={lang === 'bm'}
-                className={`rounded-full px-2.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                className={`min-h-[34px] rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition ${
                   lang === 'bm' ? 'bg-[#4A3D83] text-white' : 'text-[#666275] hover:text-[#4A3D83]'
                 }`}
               >
@@ -1087,38 +1450,45 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[rgba(78,61,130,0.16)] bg-white text-[#4A3D83]"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-[rgba(74,61,131,0.16)] bg-white text-[#4A3D83]"
             >
               {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Dropdown */}
+        {/* Mobile Nav Dropdown + Click-Outside Scrim */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[rgba(78,61,130,0.12)] bg-[#FAF9FC] px-6 py-5 shadow-lg">
-            <nav className="flex flex-col divide-y divide-[rgba(78,61,130,0.1)]">
-              {[
-                { href: '#treatments', label: t.nav.treatments },
-                { href: '#approach', label: t.nav.approach },
-                { href: '#reviews', label: t.nav.reviews },
-                { href: '#visit', label: t.nav.visit },
-              ].map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-serif-editorial py-3 text-2xl text-[#1D1A27] hover:text-[#4A3D83]"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo mt-4 w-full">
-              <span>{t.nav.book}</span>
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
+          <>
+            <div
+              className="fixed inset-x-0 top-[77px] bottom-0 z-30 bg-[#1D1A27]/30 backdrop-blur-[2px] lg:hidden"
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div className="relative z-40 lg:hidden border-t border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] px-6 py-5 shadow-lg">
+              <nav aria-label="Mobile Navigation" className="flex flex-col divide-y divide-[rgba(74,61,131,0.1)]">
+                {[
+                  { href: '#treatments', label: t.nav.treatments },
+                  { href: '#approach', label: t.nav.approach },
+                  { href: '#reviews', label: t.nav.reviews },
+                  { href: '#visit', label: t.nav.visit },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="font-serif-editorial py-3 text-2xl text-[#1D1A27] hover:text-[#4A3D83]"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+              <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo mt-4 w-full">
+                <span>{t.nav.book}</span>
+                <ArrowUpRight size={16} />
+              </button>
+            </div>
+          </>
         )}
       </header>
 
@@ -1126,15 +1496,18 @@ export default function App() {
         {/* ====================================================================
             2. Booking-First Editorial Hero
            ==================================================================== */}
-        <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
+        <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-14 sm:pt-10 sm:pb-20">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href="#reviews"
-                className="inline-flex items-center gap-2 rounded-full border border-[rgba(78,61,130,0.14)] bg-white px-4 py-1.5 text-xs font-semibold text-[#1D1A27] shadow-xs transition hover:border-[#4A3D83]/40"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(74,61,131,0.14)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1D1A27] shadow-xs transition hover:border-[#4A3D83]/40"
               >
-                <Sparkles size={13} className="text-[#EFA8C1]" aria-hidden="true" />
-                <span>{t.hero.eyebrow}</span>
+                <Sparkles size={13} className="flex-none text-[#EFA8C1]" aria-hidden="true" />
+                <span>
+                  ★ {t.hero.eyebrowBase}
+                  <span className="hidden sm:inline">{t.hero.eyebrowCity}</span>
+                </span>
               </a>
 
               <span className="inline-flex items-center gap-2 rounded-full bg-[#F2EFF7] px-3.5 py-1.5 text-xs font-semibold text-[#4A3D83]">
@@ -1146,17 +1519,17 @@ export default function App() {
               </span>
             </div>
 
-            <h1 className="font-serif-editorial mt-7 text-[clamp(2.85rem,6.3vw,5.15rem)] leading-[1.02] text-[#1D1A27] text-balance">
+            <h1 className="font-serif-editorial mt-5 text-[clamp(2.75rem,6vw,4.95rem)] leading-[1.02] text-[#1D1A27] text-balance">
               {t.hero.headlineLine1}{' '}
               <em className="italic text-[#4A3D83]">{t.hero.headlineItalic}</em>{' '}
               {t.hero.headlineLine2}
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#666275]">
+            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#666275]">
               {t.hero.subcopy}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
               <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo">
                 <span>{t.hero.primaryCta}</span>
                 <ArrowUpRight size={17} />
@@ -1167,31 +1540,34 @@ export default function App() {
             </div>
           </div>
 
-          {/* Editorial Photography Showcase */}
-          <div className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch" data-reveal>
-            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[rgba(78,61,130,0.12)] bg-[#F2EFF7] aspect-[16/10] md:aspect-auto md:min-h-[430px]">
-              <img
-                src="/images/real/GBP_dental_treatment_chair_room.jpg"
+          {/* Editorial Photography Showcase (Immediate visibility for crisp LCP) */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[16/10] md:aspect-auto md:min-h-[450px]">
+              <ResponsivePhoto
+                photo={PHOTOS.heroChair}
                 alt="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu"
+                sizes="(max-width: 767px) 92vw, (max-width: 1152px) 62vw, 720px"
                 className="h-full w-full object-cover"
+                priority
               />
-              <div className="absolute bottom-4 left-4 right-4 sm:right-auto rounded-full bg-[#FAF9FC]/92 px-4 py-2 text-xs font-semibold text-[#1D1A27] backdrop-blur-md border border-[rgba(78,61,130,0.12)]">
+              <div className="absolute bottom-4 left-4 right-4 sm:right-auto rounded-full bg-[#FAF9FC]/92 px-4 py-2 text-xs font-semibold text-[#1D1A27] backdrop-blur-md border border-[rgba(74,61,131,0.12)]">
                 {t.hero.photoCaption}
               </div>
             </div>
 
             <div className="md:col-span-4 flex flex-col gap-5">
-              <div className="photo-zoom relative flex-1 overflow-hidden rounded-3xl border border-[rgba(78,61,130,0.12)] bg-[#F2EFF7] aspect-[4/3] md:aspect-auto">
-                <img
-                  src="/images/real/GBP_waiting_lounge_logo_wall.jpg"
+              <div className="photo-zoom relative flex-1 overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3] md:aspect-auto md:min-h-[260px]">
+                <ResponsivePhoto
+                  photo={PHOTOS.heroLounge}
                   alt="Lembah Sireh Dental Clinic reception lounge with illuminated wall logo"
-                  className="h-full w-full object-cover object-center"
+                  sizes="(max-width: 767px) 92vw, 350px"
+                  className="h-full w-full object-cover object-[center_32%] md:object-center"
                 />
               </div>
 
-              <div className="rounded-3xl border border-[rgba(78,61,130,0.12)] bg-[#F2EFF7] p-6">
+              <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] p-6">
                 <div className="flex items-center gap-1.5 text-[#4A3D83]">
-                  <span className="text-sm tracking-widest text-[#EFA8C1]" aria-label="5 stars">
+                  <span className="text-sm tracking-widest text-[#9E4362]" aria-label="5 stars">
                     ★★★★★
                   </span>
                   <span className="text-xs font-semibold text-[#666275]">{t.hero.sideCardMeta}</span>
@@ -1235,7 +1611,7 @@ export default function App() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
               {t.services.eyebrow}
             </p>
-            <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.6rem)] leading-[1.06] text-[#1D1A27]">
+            <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.6rem)] leading-[1.06] text-[#1D1A27] text-balance">
               {t.services.heading}
             </h2>
             <p className="mt-4 text-base text-[#666275]">{t.services.lead}</p>
@@ -1244,6 +1620,8 @@ export default function App() {
           <div className="mt-12 hairline-t" data-reveal>
             {t.services.items.map((service) => {
               const isOpen = openServiceId === service.id;
+              const triggerId = `service-trigger-${service.id}`;
+              const panelId = `service-panel-${service.id}`;
               return (
                 <article
                   key={service.id}
@@ -1251,8 +1629,10 @@ export default function App() {
                   className="service-row hairline-b transition-colors hover:bg-[#F2EFF7]/45"
                 >
                   <button
+                    id={triggerId}
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenServiceId(isOpen ? null : service.id)}
                     className="flex w-full items-center justify-between gap-4 py-6 sm:py-8 text-left cursor-pointer"
                   >
@@ -1274,7 +1654,7 @@ export default function App() {
                         className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 ${
                           isOpen
                             ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
-                            : 'border-[rgba(78,61,130,0.2)] bg-white text-[#4A3D83]'
+                            : 'border-[rgba(74,61,131,0.2)] bg-white text-[#4A3D83]'
                         }`}
                         aria-hidden="true"
                       >
@@ -1283,7 +1663,14 @@ export default function App() {
                     </div>
                   </button>
 
-                  <div className="service-accordion">
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    aria-hidden={!isOpen}
+                    inert={!isOpen}
+                    className="service-accordion"
+                  >
                     <div className="service-accordion-inner">
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 pb-8 pt-1 sm:pl-12">
                         <div className="md:col-span-7 flex flex-col justify-between gap-5">
@@ -1298,7 +1685,7 @@ export default function App() {
                               <ul className="mt-2.5 space-y-2">
                                 {service.expects.map((point) => (
                                   <li key={point} className="flex items-start gap-2.5 text-sm text-[#666275]">
-                                    <Check size={16} className="mt-0.5 flex-none text-[#EFA8C1]" />
+                                    <Check size={16} className="mt-0.5 flex-none text-[#9E4362]" aria-hidden="true" />
                                     <span>{point}</span>
                                   </li>
                                 ))}
@@ -1319,14 +1706,14 @@ export default function App() {
                         </div>
 
                         <div className="md:col-span-5">
-                          <div className="photo-zoom overflow-hidden rounded-2xl border border-[rgba(78,61,130,0.12)] bg-[#F2EFF7] aspect-[4/3]">
-                            <img
-                              src={service.image}
+                          <div className="photo-zoom overflow-hidden rounded-2xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7] aspect-[4/3]">
+                            <ResponsivePhoto
+                              photo={PHOTOS[service.photoKey]}
                               alt={service.imageAlt}
+                              sizes="(max-width: 767px) 92vw, 420px"
                               className={`h-full w-full object-cover ${
                                 service.id === 'braces' ? 'object-[center_22%]' : 'object-center'
                               }`}
-                              loading="lazy"
                             />
                           </div>
                         </div>
@@ -1353,15 +1740,22 @@ export default function App() {
                 href={CLINIC.maps}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[rgba(78,61,130,0.15)] bg-white px-4 py-1.5 text-xs font-semibold text-[#4A3D83] transition hover:border-[#4A3D83]"
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[rgba(74,61,131,0.15)] bg-white px-4 py-1.5 text-xs font-semibold text-[#4A3D83] transition hover:border-[#4A3D83]"
               >
-                <span className="text-[#EFA8C1]">★</span>
+                <span className="text-[#9E4362]" aria-hidden="true">
+                  ★
+                </span>
                 <span>{t.testimonials.badge}</span>
-                <ArrowUpRight size={13} />
+                <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             </div>
 
-            <TypewriterTestimonial quotes={t.testimonials.quotes} lang={lang} />
+            <TypewriterTestimonial
+              quotes={t.testimonials.quotes}
+              lang={lang}
+              pauseLabel={t.testimonials.pauseLabel}
+              playLabel={t.testimonials.playLabel}
+            />
           </div>
         </section>
 
@@ -1375,7 +1769,7 @@ export default function App() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
                 {t.care.eyebrow}
               </p>
-              <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.06] text-[#1D1A27]">
+              <h2 className="font-serif-editorial mt-3 text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.06] text-[#1D1A27] text-balance">
                 {t.care.heading}
               </h2>
               <p className="mt-4 text-base text-[#666275]">{t.care.lead}</p>
@@ -1383,16 +1777,19 @@ export default function App() {
 
             {/* Segmented Pill Toggle */}
             <div
-              className="inline-flex self-start rounded-full border border-[rgba(78,61,130,0.16)] bg-[#F2EFF7] p-1"
+              className="inline-flex self-start rounded-full border border-[rgba(74,61,131,0.16)] bg-[#F2EFF7] p-1"
               role="tablist"
               aria-label="Care options toggle"
+              onKeyDown={onCareTabKeyDown}
             >
               <button
+                id="care-tab-single"
                 type="button"
                 role="tab"
                 aria-selected={careTab === 'single'}
+                aria-controls="care-tabpanel"
                 onClick={() => setCareTab('single')}
-                className={`rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
                   careTab === 'single'
                     ? 'bg-[#4A3D83] text-white shadow-sm'
                     : 'text-[#666275] hover:text-[#4A3D83]'
@@ -1401,11 +1798,13 @@ export default function App() {
                 {t.care.tabs.single}
               </button>
               <button
+                id="care-tab-plans"
                 type="button"
                 role="tab"
                 aria-selected={careTab === 'plans'}
+                aria-controls="care-tabpanel"
                 onClick={() => setCareTab('plans')}
-                className={`rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
                   careTab === 'plans'
                     ? 'bg-[#4A3D83] text-white shadow-sm'
                     : 'text-[#666275] hover:text-[#4A3D83]'
@@ -1416,11 +1815,17 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5" data-reveal>
+          <div
+            id="care-tabpanel"
+            role="tabpanel"
+            aria-labelledby={careTab === 'single' ? 'care-tab-single' : 'care-tab-plans'}
+            className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+            data-reveal
+          >
             {activeCareCards.map((card) => (
               <div
                 key={card.title}
-                className="flex flex-col justify-between rounded-3xl border border-[rgba(78,61,130,0.12)] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#4A3D83]/35 hover:shadow-lg hover:shadow-[#4A3D83]/5"
+                className="flex flex-col justify-between rounded-3xl border border-[rgba(74,61,131,0.12)] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#4A3D83]/35 hover:shadow-lg hover:shadow-[#4A3D83]/5"
               >
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EFF7] px-3 py-1 text-xs font-semibold text-[#4A3D83]">
@@ -1431,11 +1836,11 @@ export default function App() {
                   <p className="mt-3 text-sm leading-relaxed text-[#666275]">{card.desc}</p>
                 </div>
 
-                <div className="mt-7 pt-5 hairline-t">
+                <div className="mt-7 pt-3 hairline-t">
                   <button
                     type="button"
                     onClick={() => openBooking(card.serviceId)}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#4A3D83] transition hover:gap-3"
+                    className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm font-semibold text-[#4A3D83] transition hover:gap-3"
                   >
                     <span>{t.care.bookThis}</span>
                     <ArrowRight size={15} />
@@ -1445,19 +1850,19 @@ export default function App() {
             ))}
           </div>
 
-          {/* Transparent Amenities Strip */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-2xl border border-[rgba(78,61,130,0.12)] bg-[#F2EFF7]/65 px-6 py-4 text-xs sm:text-sm font-medium text-[#1D1A27]">
-            <span className="inline-flex items-center gap-2">
-              <MapPin size={17} className="text-[#4A3D83]" />
-              {t.care.perks[0]}
+          {/* Transparent Amenities Strip (Balanced 3-column grid on md+) */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-[rgba(74,61,131,0.12)] bg-[#F2EFF7]/65 px-6 py-4 text-xs sm:text-sm font-medium text-[#1D1A27]">
+            <span className="inline-flex items-center md:justify-center gap-2">
+              <MapPin size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <span>{t.care.perks[0]}</span>
             </span>
-            <span className="inline-flex items-center gap-2">
-              <CreditCard size={17} className="text-[#4A3D83]" />
-              {t.care.perks[1]}
+            <span className="inline-flex items-center md:justify-center gap-2">
+              <CreditCard size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <span>{t.care.perks[1]}</span>
             </span>
-            <span className="inline-flex items-center gap-2">
-              <Calendar size={17} className="text-[#4A3D83]" />
-              {t.care.perks[2]}
+            <span className="inline-flex items-center md:justify-center gap-2">
+              <Calendar size={17} className="flex-none text-[#4A3D83]" aria-hidden="true" />
+              <span>{t.care.perks[2]}</span>
             </span>
           </div>
         </section>
@@ -1467,27 +1872,57 @@ export default function App() {
            ==================================================================== */}
         <section id="visit" className="hairline-t bg-white pt-20 pb-14 sm:pt-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12" data-reveal>
-              {/* Left: Clinic Brand, Address, Social */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start" data-reveal>
+              {/* Left: Clinic Brand, Map Facade, Address, Social */}
               <div className="lg:col-span-6 space-y-6">
                 <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
                   {t.visit.eyebrow}
                 </p>
-                <h2 className="font-serif-editorial text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] text-[#1D1A27]">
+                <h2 className="font-serif-editorial text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] text-[#1D1A27] text-balance">
                   {t.visit.heading}
                 </h2>
 
                 <div className="overflow-hidden rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] isolate">
                   <div className="relative h-[240px] sm:h-[260px] w-full bg-[#F2EFF7]">
-                    <iframe
-                      title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
-                      src="https://maps.google.com/maps?q=Lembah+Sireh+Dental+Clinic+Kota+Bharu&t=&z=17&ie=UTF8&iwloc=&output=embed"
-                      className="h-full w-full border-0"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      allowFullScreen
-                    />
+                    {mapLoaded ? (
+                      <iframe
+                        title="Google Map — Lembah Sireh Dental Clinic Kota Bharu (Opposite Lotus's Lembah Sireh)"
+                        src={CLINIC.mapEmbedSrc}
+                        className="h-full w-full border-0"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#F2EFF7] via-[#FAF9FC] to-[#ECE6F6] p-6 text-center">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 opacity-35"
+                          style={{
+                            backgroundImage:
+                              'radial-gradient(rgba(74,61,131,0.22) 1px, transparent 1px)',
+                            backgroundSize: '20px 20px',
+                          }}
+                        />
+                        <div className="relative z-10 flex flex-col items-center">
+                          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4A3D83] text-white shadow-md">
+                            <MapPin size={22} />
+                          </span>
+                          <p className="mt-3 text-sm font-semibold text-[#1D1A27]">
+                            {t.visit.mapFacadeTitle}
+                          </p>
+                          <p className="mt-1 max-w-xs text-xs text-[#666275]">{t.visit.mapFacadeSub}</p>
+                          <button
+                            type="button"
+                            onClick={() => setMapLoaded(true)}
+                            className="btn-indigo mt-4 !min-h-[42px] !px-5 !py-2 !text-xs"
+                          >
+                            <span>{t.visit.mapLoadBtn}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#4A3D83]/92 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
                       <MapPin size={12} className="text-[#EFA8C1]" aria-hidden="true" />
                       {t.visit.mapBadge}
@@ -1496,7 +1931,7 @@ export default function App() {
 
                   <div className="p-6 space-y-4">
                     <div className="flex items-start gap-3">
-                      <MapPin size={18} className="mt-1 flex-none text-[#4A3D83]" />
+                      <MapPin size={18} className="mt-1 flex-none text-[#4A3D83]" aria-hidden="true" />
                       <div>
                         <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#666275]">
                           {t.visit.addressLabel}
@@ -1510,14 +1945,14 @@ export default function App() {
                         href={CLINIC.maps}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-outline !min-h-[42px] !px-4 !text-xs"
+                        className="btn-outline !min-h-[44px] !px-4 !text-xs"
                       >
                         <span>{t.visit.directions}</span>
                         <ArrowUpRight size={14} />
                       </a>
                       <a
                         href={CLINIC.phoneHref}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#F2EFF7] px-4 py-2.5 text-xs font-semibold text-[#4A3D83] transition hover:bg-[#4A3D83] hover:text-white"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F2EFF7] px-4 py-2.5 text-xs font-semibold text-[#4A3D83] transition hover:bg-[#4A3D83] hover:text-white"
                       >
                         <Phone size={14} />
                         <span>{CLINIC.phoneDisplay}</span>
@@ -1543,7 +1978,7 @@ export default function App() {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(78,61,130,0.14)] bg-[#FAF9FC] px-4 py-2 text-xs font-semibold text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[rgba(74,61,131,0.14)] bg-[#FAF9FC] px-4 py-2 text-xs font-semibold text-[#1D1A27] transition hover:border-[#4A3D83] hover:text-[#4A3D83]"
                       >
                         <span>{s.label}</span>
                         <ArrowUpRight size={13} />
@@ -1553,12 +1988,12 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right: Operating Hours Card */}
-              <div className="lg:col-span-6">
-                <div className="rounded-3xl border border-[rgba(78,61,130,0.12)] bg-[#FAF9FC] p-6 sm:p-8">
+              {/* Right: Operating Hours Card + First Visit Quick Guide (balances bottom-right space) */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <Clock size={18} className="text-[#4A3D83]" />
+                      <Clock size={18} className="text-[#4A3D83]" aria-hidden="true" />
                       <h3 className="font-serif-editorial text-2xl sm:text-3xl text-[#1D1A27]">
                         {t.visit.hoursLabel}
                       </h3>
@@ -1568,9 +2003,9 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className="mt-5 divide-y divide-[rgba(78,61,130,0.1)] text-sm">
+                  <div className="mt-5 divide-y divide-[rgba(74,61,131,0.1)] text-sm">
                     {t.visit.days.map((row) => {
-                      const isToday = row.idx === dayInfo.day;
+                      const isToday = dayInfo.hydrated && row.idx === dayInfo.day;
                       return (
                         <div
                           key={row.name}
@@ -1596,19 +2031,33 @@ export default function App() {
                     })}
                   </div>
                 </div>
+
+                <div className="rounded-3xl border border-[rgba(74,61,131,0.12)] bg-[#FAF9FC] p-6 sm:p-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#4A3D83]">
+                    {t.visit.firstVisitLabel}
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {t.visit.firstVisitPoints.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#666275]">
+                        <Check size={16} className="mt-0.5 flex-none text-[#9E4362]" aria-hidden="true" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
 
             {/* Final Large Serif CTA Block */}
             <div
-              className="mt-16 rounded-3xl border border-[rgba(78,61,130,0.14)] bg-[#F2EFF7] px-6 py-12 sm:px-12 sm:py-16 text-center"
+              className="mt-16 rounded-3xl border border-[rgba(74,61,131,0.14)] bg-[#F2EFF7] px-6 py-12 sm:px-12 sm:py-16 text-center"
               data-reveal
             >
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
                 <Sparkles size={13} className="text-[#EFA8C1]" aria-hidden="true" />
                 {t.visit.ctaEyebrow}
               </p>
-              <h2 className="font-serif-editorial mx-auto mt-3 max-w-2xl text-[clamp(2.35rem,5vw,4rem)] leading-[1.04] text-[#1D1A27]">
+              <h2 className="font-serif-editorial mx-auto mt-3 max-w-2xl text-[clamp(2.35rem,5vw,4rem)] leading-[1.04] text-[#1D1A27] text-balance">
                 {t.visit.ctaTitle}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-[#666275]">{t.visit.ctaSub}</p>
@@ -1630,13 +2079,18 @@ export default function App() {
       <footer className="hairline-t bg-[#FAF9FC] pt-10 pb-28 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-6 px-5 sm:px-8">
           <div className="flex flex-col gap-3">
-            <img
-              src="/logo-stacked.png"
-              alt="Lembah Sireh Dental Clinic"
-              className="h-16 sm:h-20 w-auto self-start"
-              width={100}
-              height={80}
-            />
+            <picture>
+              <source type="image/webp" srcSet="/images/opt/logo-stacked.webp" />
+              <img
+                src="/logo-stacked.png"
+                alt="Lembah Sireh Dental Clinic"
+                className="h-16 sm:h-20 w-auto self-start"
+                width={100}
+                height={80}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             <p className="text-xs text-[#666275]">
               {CLINIC.name} ({CLINIC.localName}) · KB Waterfront, Kota Bharu, Kelantan
             </p>
@@ -1658,27 +2112,35 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Floating Bottom Book a Visit Pill Bar (<768px) */}
-      <div className="fixed inset-x-4 bottom-4 z-40 md:hidden">
-        <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[rgba(78,61,130,0.16)] bg-[#FAF9FC]/92 p-1.5 shadow-xl shadow-[#4A3D83]/15 backdrop-blur-md">
-          <a
-            href={CLINIC.maps}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open Google Maps Directions"
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[rgba(78,61,130,0.16)] bg-white text-[#4A3D83]"
-          >
-            <MapPin size={18} />
-          </a>
-          <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo flex-1 !min-h-[44px] !text-sm">
-            <span>{t.nav.book}</span>
-            <ArrowUpRight size={16} />
-          </button>
+      {/* Mobile Floating Bottom Book a Visit Pill Bar (<768px; hidden when menu drawer or modal is open) */}
+      {!mobileMenuOpen && !modalOpen && (
+        <div className="fixed inset-x-4 bottom-4 z-40 md:hidden">
+          <div className="mx-auto flex max-w-sm items-center gap-2 rounded-full border border-[rgba(74,61,131,0.16)] bg-[#FAF9FC]/92 p-1.5 shadow-xl shadow-[#4A3D83]/15 backdrop-blur-md">
+            <a
+              href={CLINIC.maps}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Google Maps Directions"
+              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[rgba(74,61,131,0.16)] bg-white text-[#4A3D83]"
+            >
+              <MapPin size={18} />
+            </a>
+            <button type="button" onClick={() => openBooking('scaling')} className="btn-indigo flex-1 !min-h-[44px] !text-sm">
+              <span>{t.nav.book}</span>
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Signature Two-Step WhatsApp Booking Modal */}
-      <BookingModal open={modalOpen} onClose={() => setModalOpen(false)} initialService={modalService} lang={lang} />
+      <BookingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        initialService={modalService}
+        lang={lang}
+        dayInfo={dayInfo}
+      />
     </div>
   );
 }
