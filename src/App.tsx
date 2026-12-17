@@ -1749,32 +1749,36 @@ export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
             </div>
           </div>
 
-          {/* Editorial Photography Showcase (Fixed desktop height eliminates CLS & aligns bottom edges) */}
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch md:h-[520px]">
-            <div className="photo-zoom md:col-span-8 relative overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[16/10] md:aspect-auto md:h-full">
-              <ResponsivePhoto
-                photo={PHOTOS.heroChair}
-                alt="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu"
-                sizes="(max-width: 767px) 92vw, (max-width: 1152px) 62vw, 720px"
-                className="h-full w-full object-cover"
-                priority
-              />
+          {/* Editorial Photography Showcase (Constrained single-row desktop grid prevents overflow into marquee) */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] gap-5 items-stretch md:h-[520px]">
+            <div className="photo-zoom md:col-span-8 relative min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[16/10] md:aspect-auto md:h-full">
+              <div className="h-full w-full md:absolute md:inset-0">
+                <ResponsivePhoto
+                  photo={PHOTOS.heroChair}
+                  alt="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu"
+                  sizes="(max-width: 767px) 92vw, (max-width: 1152px) 62vw, 720px"
+                  className="h-full w-full object-cover"
+                  priority
+                />
+              </div>
               <div className="absolute bottom-4 left-4 right-4 sm:right-auto rounded-full bg-[var(--header-bg)] px-4 py-2 text-xs font-semibold text-[var(--ink)] backdrop-blur-md border border-[var(--hairline)]">
                 {t.hero.photoCaption}
               </div>
             </div>
 
-            <div className="md:col-span-4 flex flex-col gap-5 md:h-full">
+            <div className="md:col-span-4 flex flex-col gap-5 min-h-0 md:h-full">
               <div className="photo-zoom relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[4/3] md:aspect-auto">
-                <ResponsivePhoto
-                  photo={PHOTOS.heroLounge}
-                  alt="Lembah Sireh Dental Clinic reception lounge with illuminated wall logo"
-                  sizes="(max-width: 767px) 92vw, 350px"
-                  className="h-full w-full object-cover object-[center_32%] md:object-center"
-                />
+                <div className="h-full w-full md:absolute md:inset-0">
+                  <ResponsivePhoto
+                    photo={PHOTOS.heroLounge}
+                    alt="Lembah Sireh Dental Clinic reception lounge with illuminated wall logo"
+                    sizes="(max-width: 767px) 92vw, 350px"
+                    className="h-full w-full object-cover object-[center_32%] md:object-center"
+                  />
+                </div>
               </div>
 
-              <div className="theme-surface rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-6">
+              <div className="theme-surface flex-none rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-6">
                 <div className="flex items-center gap-1.5 text-[var(--brand-text)]">
                   <span className="text-sm tracking-widest text-[var(--star-color)]" aria-label="5 stars">
                     ★★★★★
