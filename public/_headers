@@ -1,6 +1,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  X-Robots-Tag: noindex, nofollow
 
 /
   Cache-Control: public, max-age=0, must-revalidate
@@ -15,6 +16,30 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /bm/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/bm/about
+  Cache-Control: public, max-age=0, must-revalidate
+
+/bm/about/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/treatments/braces
+  Cache-Control: public, max-age=0, must-revalidate
+
+/treatments/braces/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/bm/treatments/braces
+  Cache-Control: public, max-age=0, must-revalidate
+
+/bm/treatments/braces/
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*

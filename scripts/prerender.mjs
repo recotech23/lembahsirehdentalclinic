@@ -7,10 +7,12 @@ const distDir = path.resolve(rootDir, 'dist');
 const ssrEntryPath = path.resolve(rootDir, '.prerender-tmp/entry-server.js');
 const indexHtmlPath = path.resolve(distDir, 'index.html');
 
-// Set SITE_URL=https://yourdomain.com in production build env vars when launching on your custom domain.
-// Set NOINDEX=true on staging once production is live so staging never competes in Google Search.
+// Set SITE_URL=https://yourdomain.com and ALLOW_INDEX=true ONLY on final production launch.
+// Staging builds remain non-indexable by default.
 const siteUrl = (process.env.SITE_URL || 'https://stagingdentalclinic.fyxedlab.com').replace(/\/+$/, '');
-const noIndex = process.env.NOINDEX === 'true';
+const isStagingHost = siteUrl.includes('staging') || siteUrl.includes('localhost');
+const allowIndex = process.env.ALLOW_INDEX === 'true' && !isStagingHost && process.env.NOINDEX !== 'true';
+const noIndex = !allowIndex;
 const buildDate = new Date().toISOString().slice(0, 10);
 
 const { render, getSeoData } = await import(pathToFileURL(ssrEntryPath).href);
@@ -28,12 +30,12 @@ function escapeAttr(str) {
     .replace(/>/g, '&gt;');
 }
 
-function buildHeadTags(lang, data) {
+function buildHeadTags(lang, route, data) {
   const { clinic, seo, faq, services } = data;
-  const enUrl = `${siteUrl}/`;
-  const bmUrl = `${siteUrl}/bm/`;
+  const enUrl = `${siteUrl}${seo.enPath}`;
+  const bmUrl = `${siteUrl}${seo.bmPath}`;
   const canonicalUrl = lang === 'bm' ? bmUrl : enUrl;
-  const ogImage = `${siteUrl}/images/real/GBP_dental_treatment_chair_room.jpg`;
+  const ogImage = `${siteUrl}${seo.ogImagePath}`;
 
   const dentistSchema = {
     '@context': 'https://schema.org',
@@ -41,7 +43,7 @@ function buildHeadTags(lang, data) {
     '@id': `${siteUrl}/#dentist`,
     name: lang === 'bm' ? `${clinic.localName} — ${clinic.name}` : clinic.name,
     alternateName: lang === 'bm' ? clinic.name : clinic.localName,
-    url: canonicalUrl,
+    url: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
     logo: `${siteUrl}/logo-horizontal.png`,
     image: [
       `${siteUrl}/images/real/GBP_dental_treatment_chair_room.jpg`,
@@ -88,28 +90,96 @@ function buildHeadTags(lang, data) {
       name: s.name,
       description: s.description,
     })),
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      reviewCount: '106',
-      bestRating: '5',
-    },
     sameAs: [clinic.instagram, clinic.tiktok, clinic.facebook, clinic.maps],
   };
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    inLanguage: seo.htmlLang,
-    mainEntity: faq.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
+  const jsonLdScripts = [];
+
+  if (route === 'home') {
+    jsonLdScripts.push(dentistSchema);
+  } else if (route === 'about') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      mainEntity: { '@id': `${siteUrl}/#dentist` },
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Tentang Kami' : 'About Us',
+          item: canonicalUrl,
+        },
+      ],
+    });
+  } else if (route === 'braces') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'MedicalWebPage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      about: {
+        '@type': 'MedicalProcedure',
+        name: lang === 'bm' ? 'Braces (Pendakap Gigi)' : 'Braces & Orthodontics',
+        procedureType: 'Orthodontic treatment',
       },
-    })),
-  };
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Rawatan' : 'Treatments',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/#treatments' : '/#treatments'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: lang === 'bm' ? 'Braces (Pendakap Gigi)' : 'Braces & Orthodontics',
+          item: canonicalUrl,
+        },
+      ],
+    });
+  }
+
+  if (faq && faq.length > 0) {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: seo.htmlLang,
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
+  }
 
   const robotsMeta = noIndex
     ? '    <meta name="robots" content="noindex, nofollow" />'
@@ -131,100 +201,130 @@ function buildHeadTags(lang, data) {
     `    <meta property="og:title" content="${escapeAttr(seo.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(seo.ogDescription)}" />`,
     `    <meta property="og:image" content="${ogImage}" />`,
-    `    <meta property="og:image:width" content="1600" />`,
-    `    <meta property="og:image:height" content="1067" />`,
-    `    <meta property="og:image:alt" content="Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu" />`,
+    `    <meta property="og:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${escapeAttr(seo.title)}" />`,
     `    <meta name="twitter:description" content="${escapeAttr(seo.ogDescription)}" />`,
     `    <meta name="twitter:image" content="${ogImage}" />`,
-    `    <script type="application/ld+json">${JSON.stringify(dentistSchema)}</script>`,
-    `    <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`,
+    ...jsonLdScripts.map((schema) => `    <script type="application/ld+json">${JSON.stringify(schema)}</script>`),
   ].join('\n');
 }
 
-function writeRoute(lang, outPath) {
-  const data = getSeoData(lang);
-  const appHtml = render(lang);
-  const headTags = buildHeadTags(lang, data);
+function writeRoute(lang, route, outPaths) {
+  const data = getSeoData(lang, route);
+  const appHtml = render(lang, route);
+  const headTags = buildHeadTags(lang, route, data);
 
   const html = template
     .replace(/<html lang="[^"]*">/, `<html lang="${data.seo.htmlLang}">`)
     .replace(/<!--seo-head-start-->[\s\S]*?<!--seo-head-end-->/, headTags)
-    .replace('<!--app-html-->', appHtml);
+    .replace(
+      '<div id="root"><!--app-html--></div>',
+      `<div id="root" data-ssr-route="${route}" data-ssr-lang="${lang}">${appHtml}</div>`
+    );
 
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, html, 'utf-8');
+  for (const outPath of outPaths) {
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, html, 'utf-8');
+  }
   return Buffer.byteLength(html, 'utf-8');
 }
 
-const enBytes = writeRoute('en', indexHtmlPath);
-const bmBytes = writeRoute('bm', path.resolve(distDir, 'bm/index.html'));
+const ROUTES = [
+  { lang: 'en', route: 'home', outs: ['index.html'], enPath: '/', bmPath: '/bm/', priority: '1.0' },
+  { lang: 'bm', route: 'home', outs: ['bm/index.html', 'bm.html'], enPath: '/', bmPath: '/bm/', priority: '1.0' },
+  {
+    lang: 'en',
+    route: 'about',
+    outs: ['about/index.html', 'about.html'],
+    enPath: '/about',
+    bmPath: '/bm/about',
+    priority: '0.8',
+  },
+  {
+    lang: 'bm',
+    route: 'about',
+    outs: ['bm/about/index.html', 'bm/about.html'],
+    enPath: '/about',
+    bmPath: '/bm/about',
+    priority: '0.8',
+  },
+  {
+    lang: 'en',
+    route: 'braces',
+    outs: ['treatments/braces/index.html', 'treatments/braces.html'],
+    enPath: '/treatments/braces',
+    bmPath: '/bm/treatments/braces',
+    priority: '0.9',
+  },
+  {
+    lang: 'bm',
+    route: 'braces',
+    outs: ['bm/treatments/braces/index.html', 'bm/treatments/braces.html'],
+    enPath: '/treatments/braces',
+    bmPath: '/bm/treatments/braces',
+    priority: '0.9',
+  },
+];
 
-// Generate production-synced sitemap.xml (with hreflang xhtml:link alternates)
+const summary = [];
+for (const entry of ROUTES) {
+  const bytes = writeRoute(
+    entry.lang,
+    entry.route,
+    entry.outs.map((rel) => path.resolve(distDir, rel))
+  );
+  summary.push(`${entry.lang}:${entry.route} (${bytes} B)`);
+}
+
+// Generate sitemap.xml covering all 6 Phase 1 routes with hreflang pairs (only referenced when allowIndex=true)
+const sitemapEntries = ROUTES.map((entry) => {
+  const loc = `${siteUrl}${entry.lang === 'bm' ? entry.bmPath : entry.enPath}`;
+  return `  <url>
+    <loc>${loc}</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="${siteUrl}${entry.enPath}" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="${siteUrl}${entry.bmPath}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${entry.enPath}" />
+    <lastmod>${buildDate}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`;
+}).join('\n');
+
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>${siteUrl}/</loc>
-    <xhtml:link rel="alternate" hreflang="en-MY" href="${siteUrl}/" />
-    <xhtml:link rel="alternate" hreflang="ms-MY" href="${siteUrl}/bm/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${siteUrl}/bm/</loc>
-    <xhtml:link rel="alternate" hreflang="en-MY" href="${siteUrl}/" />
-    <xhtml:link rel="alternate" hreflang="ms-MY" href="${siteUrl}/bm/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+${sitemapEntries}
 </urlset>
 `;
 fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
-// Generate production-synced robots.txt (respects NOINDEX=true for staging lockdown)
+// Keep staging non-indexable by default
 const robotsTxt = noIndex
   ? `User-agent: *\nDisallow: /\n`
   : `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 fs.writeFileSync(path.resolve(distDir, 'robots.txt'), robotsTxt, 'utf-8');
 
-// Generate production-synced llms.txt with both EN and BM entry points
+// Synced llms.txt covering Phase 1 pages
 const llmsTxt = `# Lembah Sireh Dental Clinic Kota Bharu (Klinik Gigi Lembah Sireh)
 
-> Gentle, clearly explained dental care at KB Waterfront, Kota Bharu, Kelantan — opposite Lotus's Kota Bharu, open Friday–Sunday, rated 4.8★ across 106 Google reviews.
+> Gentle, clearly explained dental care at KB Waterfront, Kota Bharu, Kelantan — opposite Lotus's Kota Bharu, open Mon & Wed–Sun (9:30 AM – 6:00 PM; closed Tuesdays).
+
+## Phase 1 Website Routes (EN & BM)
+- [Home (EN)](${siteUrl}/) | [Utama (BM)](${siteUrl}/bm/)
+- [About Us (EN)](${siteUrl}/about) | [Tentang Kami (BM)](${siteUrl}/bm/about)
+- [Braces & Orthodontics (EN)](${siteUrl}/treatments/braces) | [Braces / Pendakap Gigi (BM)](${siteUrl}/bm/treatments/braces)
 
 ## Clinic Details
-- **Address:** No 29-J (PT374), Tingkat 1, KB Waterfront, Kg. Sireh, Lorong Bawah Lembah, 15050 Kota Bharu, Kelantan, Malaysia (Opposite Lotus's Lembah Sireh)
-- **Coordinates:** 6.11502, 102.23089
+- **Address:** No 29-J (PT374), Tingkat 1, KB Waterfront, Kg. Sireh, Lorong Bawah Lembah, 15050 Kota Bharu, Kelantan, Malaysia
 - **Phone / WhatsApp:** +60 11-3752 1600
-- **Operating Hours:** Monday & Wednesday–Sunday, 9:30 AM – 6:00 PM (GMT+8). Open Kelantan weekends (Fri, Sat & Sun). Closed on Tuesdays.
+- **Operating Hours:** Monday & Wednesday–Sunday, 9:30 AM – 6:00 PM (GMT+8). Closed Tuesdays.
 - **Payments Accepted:** Cash, Debit Card & NFC Contactless Payments.
-- **Languages:** English (EN) and Bahasa Melayu (BM).
-
-## Core Treatments
-- [Scaling & Polishing / Cuci Gigi](${siteUrl}/#treatments): Low-sensitivity plaque removal and gum care at your pace.
-- [Braces & Orthodontics / Pendakap Gigi](${siteUrl}/#treatments): Bite assessment, transparent upfront consultation, and monthly follow-up adjustments.
-- [Wisdom Tooth Surgery / Bedah Gigi Bongsu](${siteUrl}/#treatments): On-site digital OPG/X-ray imaging and carefully numbed minor oral surgery.
-- [Routine Check-Up & Fillings / Tampal Gigi](${siteUrl}/#treatments): Zero-judgment check-ups and natural tooth-coloured composite fillings.
-
-## Official Links
-- [English Website](${siteUrl}/): Main clinic website and WhatsApp booking
-- [Versi Bahasa Melayu (Klinik Gigi Kota Bharu)](${siteUrl}/bm/): Halaman rasmi Bahasa Melayu & tempahan WhatsApp
-- [Frequently Asked Questions](${siteUrl}/#faq): Weekend hours, parking opposite Lotus's, X-ray, and payment details
-- [Google Maps & Reviews](https://share.google/Jv6SgsUVZIs9SnD5l): Directions and 106 verified patient reviews
-- [Instagram](https://www.instagram.com/klinikgigilembahsireh): Clinic updates and oral health tips
-- [TikTok](https://www.tiktok.com/@klinikgigilembahsireh): Short dental care videos
-- [Facebook](https://www.facebook.com/p/Lembah-Sireh-Dental-Clinic-Kota-Bharu-61571671516912/): Community announcements
 `;
 fs.writeFileSync(path.resolve(distDir, 'llms.txt'), llmsTxt, 'utf-8');
 
 fs.rmSync(path.resolve(rootDir, '.prerender-tmp'), { recursive: true, force: true });
 
 console.log(
-  `Pre-rendered EN (${enBytes} B) & BM (${bmBytes} B) for SITE_URL=${siteUrl}${noIndex ? ' [NOINDEX]' : ''}`
+  `Pre-rendered 6 Phase 1 routes [${summary.join(', ')}] for SITE_URL=${siteUrl}${noIndex ? ' [NOINDEX]' : ' [INDEXABLE]'}`
 );

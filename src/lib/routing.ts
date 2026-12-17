@@ -1,0 +1,69 @@
+import type { Lang, RouteId } from '../types/site';
+
+export interface ParsedRoute {
+  lang: Lang;
+  route: RouteId;
+}
+
+/**
+ * Exact Phase 1 Route Map (3 logical pages x 2 languages = 6 localized routes):
+ * - Home:          "/"                   | "/bm/"
+ * - About Us:      "/about"              | "/bm/about"
+ * - Braces Detail: "/treatments/braces"  | "/bm/treatments/braces"
+ */
+export const ROUTE_PATHS: Record<RouteId, Record<Lang, string>> = {
+  home: {
+    en: '/',
+    bm: '/bm/',
+  },
+  about: {
+    en: '/about',
+    bm: '/bm/about',
+  },
+  braces: {
+    en: '/treatments/braces',
+    bm: '/bm/treatments/braces',
+  },
+};
+
+export function normalizePathname(pathname: string): string {
+  if (!pathname) return '/';
+  const cleaned = pathname.split('?')[0].split('#')[0];
+  if (cleaned === '/' || cleaned === '') return '/';
+  return cleaned.replace(/\/+$/, '') || '/';
+}
+
+export function parseRoute(pathname: string): ParsedRoute {
+  const norm = normalizePathname(pathname).toLowerCase();
+
+  if (norm === '/bm') {
+    return { lang: 'bm', route: 'home' };
+  }
+  if (norm === '/bm/about') {
+    return { lang: 'bm', route: 'about' };
+  }
+  if (norm === '/bm/treatments/braces') {
+    return { lang: 'bm', route: 'braces' };
+  }
+  if (norm.startsWith('/bm/')) {
+    return { lang: 'bm', route: 'home' };
+  }
+  if (norm === '/about') {
+    return { lang: 'en', route: 'about' };
+  }
+  if (norm === '/treatments/braces') {
+    return { lang: 'en', route: 'braces' };
+  }
+  return { lang: 'en', route: 'home' };
+}
+
+export function buildPath(route: RouteId, lang: Lang, hash?: string): string {
+  const base = ROUTE_PATHS[route][lang];
+  if (!hash) return base;
+  const cleanHash = hash.startsWith('#') ? hash : `#${hash}`;
+  return `${base}${cleanHash}`;
+}
+
+export function getEquivalentLangPath(route: RouteId, nextLang: Lang, hash?: string): string {
+  return buildPath(route, nextLang, hash);
+}
