@@ -48,10 +48,21 @@ export interface TreatmentBalanceData {
   expectationNote: string;
 }
 
+export type ProcessVisualKey =
+  | 'consultation'
+  | 'assessment'
+  | 'planning'
+  | 'fitting'
+  | 'followup'
+  | 'retention';
+
 export interface TreatmentProcessStep {
   stepNumber: string;
   title: string;
   description: string;
+  visualKey?: ProcessVisualKey;
+  photoKey?: string;
+  photoAlt?: string;
 }
 
 export interface TreatmentProcessData {

@@ -427,6 +427,19 @@ export function HomePage({
                   </div>
                 </div>
 
+                {isBraces && (
+                  <div className="pb-5 -mt-2 sm:hidden">
+                    <a
+                      href={bracesDetailHref}
+                      onClick={(e) => handleLinkClick(e, bracesDetailHref)}
+                      className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)]"
+                    >
+                      <span>{t.services.bracesGuideCta}</span>
+                      <ArrowRight size={13} className="arrow-right" />
+                    </a>
+                  </div>
+                )}
+
                 <div
                   id={panelId}
                   role="region"

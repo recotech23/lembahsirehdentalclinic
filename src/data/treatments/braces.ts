@@ -102,36 +102,42 @@ export const BRACES_TREATMENT: Record<Lang, TreatmentDetailData> = {
       steps: [
         {
           stepNumber: '01',
+          visualKey: 'consultation',
           title: 'Initial consultation',
           description:
             'Share your smile goals, ask questions freely, and have an initial look at your teeth and bite with no obligation to proceed on the same day.',
         },
         {
           stepNumber: '02',
+          visualKey: 'assessment',
           title: 'Dental assessment',
           description:
             'A detailed clinical examination of teeth, gums, and jaw alignment — supported by on-site digital dental X-rays and records where clinically indicated.',
         },
         {
           stepNumber: '03',
+          visualKey: 'planning',
           title: 'Treatment planning',
           description:
             'Your dentist reviews findings with you, outlines suitable orthodontic options, discusses expected care steps, and explains fee considerations upfront.',
         },
         {
           stepNumber: '04',
+          visualKey: 'fitting',
           title: 'Braces fitting, where appropriate',
           description:
             'Once gums and teeth are healthy and ready, brackets and wires are fitted carefully, followed by a practical walkthrough on brushing and comfort.',
         },
         {
           stepNumber: '05',
+          visualKey: 'followup',
           title: 'Follow-up appointments',
           description:
             'Scheduled review visits allow your dentist to check progress, make gentle adjustments, and support oral hygiene throughout treatment.',
         },
         {
           stepNumber: '06',
+          visualKey: 'retention',
           title: 'Retention and aftercare',
           description:
             'After active alignment finishes, custom retainers and aftercare guidance help maintain tooth stability over the long term.',
@@ -324,36 +330,42 @@ export const BRACES_TREATMENT: Record<Lang, TreatmentDetailData> = {
       steps: [
         {
           stepNumber: '01',
+          visualKey: 'consultation',
           title: 'Konsultasi awal',
           description:
             'Kongsikan matlamat senyuman anda, ajukan apa sahaja soalan, dan dapatkan pandangan awal tanpa paksaan untuk terus memulakan rawatan pada hari yang sama.',
         },
         {
           stepNumber: '02',
+          visualKey: 'assessment',
           title: 'Penilaian pergigian',
           description:
             'Pemeriksaan teliti terhadap gigi, gusi, dan gigitan — dibantu oleh X-ray pergigian digital di klinik serta rekod klinikal jika diperlukan.',
         },
         {
           stepNumber: '03',
+          visualKey: 'planning',
           title: 'Perancangan rawatan',
           description:
             'Doktor menerangkan hasil penilaian, pilihan rawatan ortodontik yang sesuai, langkah penjagaan, serta pertimbangan kos secara telus di awal perancangan.',
         },
         {
           stepNumber: '04',
+          visualKey: 'fitting',
           title: 'Pemasangan braces, jika bersesuaian',
           description:
             'Setelah gigi dan gusi berada dalam keadaan sihat serta bersedia, braket dan dawai dipasang dengan cermat diikuti panduan praktikal memberus dan keselesaan.',
         },
         {
           stepNumber: '05',
+          visualKey: 'followup',
           title: 'Temujanji susulan',
           description:
             'Lawatan berkala membolehkan doktor memantau pergerakan gigi, melakukan pelarasan lembut, dan memastikan kebersihan mulut kekal terjaga.',
         },
         {
           stepNumber: '06',
+          visualKey: 'retention',
           title: 'Retainer dan penjagaan jangka panjang',
           description:
             'Setelah rawatan aktif selesai, pemakaian retainer khas dan panduan penjagaan susulan membantu mengekalkan kestabilan susunan gigi anda.',
