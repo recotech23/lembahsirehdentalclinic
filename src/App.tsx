@@ -19,12 +19,12 @@ import {
   X,
 } from 'lucide-react';
 
-type Lang = 'en' | 'bm';
+export type Lang = 'en' | 'bm';
 type ServiceId = 'scaling' | 'braces' | 'wisdom' | 'checkup';
 type CareTab = 'single' | 'plans';
 
 const WA_BASE = 'https://wa.me/601137521600?text=';
-const CLINIC = {
+export const CLINIC = {
   name: 'Lembah Sireh Dental Clinic Kota Bharu',
   localName: 'Klinik Gigi Lembah Sireh',
   address:
@@ -37,6 +37,10 @@ const CLINIC = {
   maps: 'https://share.google/Jv6SgsUVZIs9SnD5l',
   mapEmbedSrc:
     'https://maps.google.com/maps?q=Lembah+Sireh+Dental+Clinic+Kota+Bharu&t=&z=17&ie=UTF8&iwloc=&output=embed',
+  geo: {
+    latitude: 6.11502,
+    longitude: 102.23089,
+  },
 };
 
 const TIME_SLOTS: Array<{ label: string; minutes: number }> = [
@@ -227,15 +231,27 @@ function getUpcomingDays(lang: Lang, currentMinutes: number): UpcomingDay[] {
   return days;
 }
 
-const COPY = {
+export const COPY = {
   en: {
+    seo: {
+      htmlLang: 'en-MY',
+      ogLocale: 'en_MY',
+      ogLocaleAlt: 'ms_MY',
+      title: 'Lembah Sireh Dental Clinic Kota Bharu | Gentle Dental Care, Clearly Explained',
+      description:
+        "Lembah Sireh Dental Clinic Kota Bharu (Klinik Gigi Lembah Sireh) at KB Waterfront opposite Lotus's — gentle scaling, braces, wisdom tooth care & check-ups. Open Fri–Sun, rated 4.8★ (106 reviews).",
+      ogDescription:
+        "Gentle scaling, braces, wisdom tooth care, and zero-judgment check-ups at KB Waterfront, Kota Bharu (Opposite Lotus's). Open Mon & Wed–Sun, rated 4.8★ across 106 Google reviews.",
+    },
     skipLink: 'Skip to main content',
     nav: {
       treatments: 'Treatments',
       approach: 'Approach',
       reviews: 'Reviews',
+      faq: 'FAQ',
       visit: 'Visit',
       book: 'Book a Visit',
+      altLangLabel: 'Versi Bahasa Melayu',
     },
     hero: {
       eyebrowBase: '4.8 Rated (106 Reviews) · KB Waterfront',
@@ -415,6 +431,43 @@ const COPY = {
       ],
       bookThis: 'Book this visit',
     },
+    faq: {
+      eyebrow: 'Kota Bharu Patient FAQ',
+      heading: 'Common questions before your visit',
+      lead: 'Everything local patients usually ask about weekend hours, parking opposite Lotus’s, gentle care, and WhatsApp booking.',
+      items: [
+        {
+          id: 'weekend-hours',
+          q: 'Are you open on Fridays, Saturdays, and Sundays in Kota Bharu?',
+          a: 'Yes! Lembah Sireh Dental Clinic is open Monday and Wednesday through Sunday from 9:30 AM to 6:00 PM (GMT+8) — including Kelantan weekends (Friday and Saturday) as well as Sunday. We are only closed on Tuesdays.',
+        },
+        {
+          id: 'location-parking',
+          q: 'Where is Lembah Sireh Dental Clinic located, and is parking easy?',
+          a: "We are at No 29-J (PT374), Tingkat 1, KB Waterfront, Lembah Sireh — directly opposite Lotus's Kota Bharu and just minutes from AEON Mall Kota Bharu, with convenient ground-level parking right outside.",
+        },
+        {
+          id: 'fees-clarity',
+          q: 'Will the doctor explain treatment options and fees before starting?',
+          a: 'Always. Whether you visit for scaling & polishing, a braces consultation, tooth-coloured fillings, or wisdom tooth assessment, our doctors explain what they see and share clear upfront fee options before any procedure begins.',
+        },
+        {
+          id: 'xray-wisdom',
+          q: 'Do you have an on-site dental X-ray for wisdom tooth or braces checks?',
+          a: 'Yes, our KB Waterfront clinic has an on-site digital dental X-ray / OPG imaging room so wisdom tooth and orthodontic assessments can be completed comfortably under one roof.',
+        },
+        {
+          id: 'nervous-patients',
+          q: 'I feel nervous or haven’t seen a dentist in years — is the treatment gentle?',
+          a: 'You are in safe, zero-judgment hands. Patients rate us 4.8★ across 106 Google reviews specifically because our doctors check sensitivity first, verify deep local numbing before starting, and explain every step without rushing.',
+        },
+        {
+          id: 'payment-booking',
+          q: 'What payment methods are accepted, and do I need to book ahead?',
+          a: 'We accept Debit Card, contactless NFC tap payments, and cash. Appointments are recommended so you do not have to wait — reserve your preferred treatment and slot in 2 quick steps via WhatsApp right on this page.',
+        },
+      ],
+    },
     visit: {
       eyebrow: 'Visit Klinik Gigi Lembah Sireh',
       heading: "Opposite Lotus's Lembah Sireh — gentle, stress-free dental care.",
@@ -469,13 +522,25 @@ const COPY = {
   },
 
   bm: {
+    seo: {
+      htmlLang: 'ms-MY',
+      ogLocale: 'ms_MY',
+      ogLocaleAlt: 'en_MY',
+      title: 'Klinik Gigi Kota Bharu (Lembah Sireh) | Cuci Gigi, Braces & Gigi Bongsu',
+      description:
+        "Klinik Gigi Lembah Sireh di KB Waterfront (berhadapan Lotus's Kota Bharu) — cuci gigi lembut, braces, bedah gigi bongsu & check-up. Buka Jumaat, Sabtu & Ahad (9:30 PG–6:00 PTG), rating 4.8★ (106 review).",
+      ogDescription:
+        "Klinik gigi lembut & jelas diterangkan di KB Waterfront, Kota Bharu (berhadapan Lotus's). Cuci gigi, braces, gigi bongsu & tampalan. Buka Isnin & Rabu–Ahad, rating 4.8★ di Google.",
+    },
     skipLink: 'Langkau ke kandungan utama',
     nav: {
       treatments: 'Rawatan',
       approach: 'Kenapa Kami',
       reviews: 'Review',
+      faq: 'Soalan Lazim',
       visit: 'Lokasi',
       book: 'Booking Slot',
+      altLangLabel: 'English Version',
     },
     hero: {
       eyebrowBase: '4.8 di Google (106 Review) · KB Waterfront',
@@ -654,6 +719,43 @@ const COPY = {
         'Doktor terangkan pilihan & kos dulu sebelum mula',
       ],
       bookThis: 'Booking rawatan ini',
+    },
+    faq: {
+      eyebrow: 'Soalan Lazim · Klinik Gigi Kota Bharu',
+      heading: 'Soalan yang selalu ditanya sebelum datang',
+      lead: 'Info ringkas tentang waktu operasi hujung minggu Kelantan, parking depan Lotus’s, rawatan tanpa rasa takut, dan cara booking WhatsApp.',
+      items: [
+        {
+          id: 'weekend-hours',
+          q: 'Adakah Klinik Gigi Lembah Sireh buka hari Jumaat, Sabtu dan Ahad?',
+          a: 'Ya! Kami buka setiap Isnin serta Rabu hingga Ahad dari 9:30 pagi hingga 6:00 petang — termasuk hujung minggu Kelantan (Jumaat & Sabtu) dan juga hari Ahad. Klinik hanya tutup pada hari Selasa.',
+        },
+        {
+          id: 'location-parking',
+          q: 'Di mana lokasi Klinik Gigi Lembah Sireh dan senang tak cari parking?',
+          a: "Klinik kami terletak di No 29-J (PT374), Tingkat 1, KB Waterfront, Lembah Sireh — betul-betul berhadapan Lotus's Kota Bharu dan beberapa minit sahaja dari AEON Mall Kota Bharu, dengan ruang parking mudah di hadapan klinik.",
+        },
+        {
+          id: 'fees-clarity',
+          q: 'Adakah doktor terangkan pilihan rawatan dan anggaran kos dulu sebelum mula?',
+          a: 'Ya, sentiasa. Sama ada anda datang untuk cuci gigi (scaling), konsultasi braces, tampal gigi atau periksa gigi bongsu, doktor kami akan terangkan keadaan gigi dan anggaran kos dengan jelas sebelum sebarang rawatan dimulakan.',
+        },
+        {
+          id: 'xray-wisdom',
+          q: 'Ada mesin X-ray gigi di klinik untuk check gigi bongsu atau braces?',
+          a: 'Ada. Klinik kami di KB Waterfront dilengkapi bilik X-ray pergigian digital (OPG) di dalam klinik sendiri supaya pemeriksaan gigi bongsu dan susunan braces dapat dibuat terus di satu tempat.',
+        },
+        {
+          id: 'nervous-patients',
+          q: 'Saya dah lama tak pergi klinik gigi atau agak takut — rawatan di sini lembut ke?',
+          a: 'Jangan risau, langsung tak kekok. Klinik kami dinilai 4.8★ daripada 106 review Google kerana doktor sentiasa semak tahap sensitif dahulu, pastikan bius betul-betul kebas, dan terangkan satu-satu tanpa tergesa.',
+        },
+        {
+          id: 'payment-booking',
+          q: 'Boleh bayar guna kad debit atau NFC? Perlu booking slot dulu ke?',
+          a: 'Boleh — kami terima Kad Debit, pembayaran tanpa sentuh (NFC tap), dan tunai. Booking awal digalakkan supaya anda tak perlu menunggu lama; pilih rawatan dan masa dalam 2 langkah mudah terus ke WhatsApp di halaman ini.',
+        },
+      ],
     },
     visit: {
       eyebrow: 'Datang ke Klinik Gigi Lembah Sireh',
@@ -1241,10 +1343,11 @@ function BookingModal({
   );
 }
 
-export default function App() {
-  const [lang, setLang] = useState<Lang>('en');
+export default function App({ initialLang = 'en' }: { initialLang?: Lang }) {
+  const [lang, setLang] = useState<Lang>(initialLang);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openServiceId, setOpenServiceId] = useState<ServiceId | null>('scaling');
+  const [openFaqId, setOpenFaqId] = useState<string | null>('weekend-hours');
   const [careTab, setCareTab] = useState<CareTab>('single');
   const [modalOpen, setModalOpen] = useState(false);
   const [modalService, setModalService] = useState<ServiceId>('scaling');
@@ -1252,33 +1355,45 @@ export default function App() {
 
   const t = COPY[lang];
 
-  // Hydrate persisted language preference from URL query or localStorage
+  // Respect explicit ?lang= query param and sync browser back/forward navigation between / and /bm/
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get('lang');
-      const stored = window.localStorage.getItem('lsdc_lang');
-      if (qLang === 'bm' || qLang === 'en') {
-        setLang(qLang);
-      } else if (stored === 'bm' || stored === 'en') {
-        setLang(stored);
+      if (qLang === 'bm' && lang !== 'bm') {
+        setLang('bm');
+        window.history.replaceState(null, '', `/bm/${window.location.hash}`);
+      } else if (qLang === 'en' && lang !== 'en') {
+        setLang('en');
+        window.history.replaceState(null, '', `/${window.location.hash}`);
       }
     } catch {
-      // ignore storage errors
+      // ignore history/URL errors
     }
+
+    const onPopState = () => {
+      const pathLang: Lang = window.location.pathname.startsWith('/bm') ? 'bm' : 'en';
+      setLang(pathLang);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const switchLang = (next: Lang) => {
+    if (next === lang) return;
     setLang(next);
     try {
-      window.localStorage.setItem('lsdc_lang', next);
+      const targetPath = next === 'bm' ? '/bm/' : '/';
+      window.history.pushState(null, '', `${targetPath}${window.location.hash}`);
     } catch {
-      // ignore storage errors
+      // ignore history errors
     }
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+    document.documentElement.lang = COPY[lang].seo.htmlLang;
+    document.title = COPY[lang].seo.title;
   }, [lang]);
 
   // Live Malaysia timezone clock synced after hydration
@@ -1395,6 +1510,9 @@ export default function App() {
             <a href="#reviews" className="transition hover:text-[#4A3D83]">
               {t.nav.reviews}
             </a>
+            <a href="#faq" className="transition hover:text-[#4A3D83]">
+              {t.nav.faq}
+            </a>
             <a href="#visit" className="transition hover:text-[#4A3D83]">
               {t.nav.visit}
             </a>
@@ -1464,6 +1582,7 @@ export default function App() {
                   { href: '#treatments', label: t.nav.treatments },
                   { href: '#approach', label: t.nav.approach },
                   { href: '#reviews', label: t.nav.reviews },
+                  { href: '#faq', label: t.nav.faq },
                   { href: '#visit', label: t.nav.visit },
                 ].map((link) => (
                   <a
@@ -1861,9 +1980,78 @@ export default function App() {
         </section>
 
         {/* ====================================================================
+            6b. Kota Bharu Local Patient FAQ (Matches FAQPage JSON-LD)
+           ==================================================================== */}
+        <section id="faq" className="hairline-t hairline-b bg-[#F2EFF7] py-20 sm:py-28">
+          <div className="mx-auto max-w-4xl px-5 sm:px-8">
+            <div className="max-w-2xl" data-reveal>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A3D83]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EFA8C1]" aria-hidden="true" />
+                {t.faq.eyebrow}
+              </p>
+              <h2 className="font-serif-editorial mt-3 text-[clamp(2.2rem,4.3vw,3.4rem)] leading-[1.06] text-[#1D1A27] text-balance">
+                {t.faq.heading}
+              </h2>
+              <p className="mt-4 text-base text-[#666275]">{t.faq.lead}</p>
+            </div>
+
+            <div className="mt-10 hairline-t" data-reveal>
+              {t.faq.items.map((item) => {
+                const isOpen = openFaqId === item.id;
+                const triggerId = `faq-trigger-${item.id}`;
+                const panelId = `faq-panel-${item.id}`;
+                return (
+                  <article
+                    key={item.id}
+                    data-open={isOpen}
+                    className="service-row hairline-b transition-colors hover:bg-white/45"
+                  >
+                    <button
+                      id={triggerId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      className="flex w-full items-center justify-between gap-4 py-5 sm:py-6 text-left cursor-pointer"
+                    >
+                      <h3 className="font-serif-editorial text-2xl sm:text-[1.75rem] leading-snug text-[#1D1A27]">
+                        {item.q}
+                      </h3>
+                      <span
+                        className={`inline-flex h-10 w-10 flex-none items-center justify-center rounded-full border transition-colors duration-300 ${
+                          isOpen
+                            ? 'border-[#4A3D83] bg-[#4A3D83] text-white'
+                            : 'border-[rgba(74,61,131,0.2)] bg-white text-[#4A3D83]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Plus size={17} className="service-plus-icon" />
+                      </span>
+                    </button>
+
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      aria-hidden={!isOpen}
+                      inert={!isOpen}
+                      className="service-accordion"
+                    >
+                      <div className="service-accordion-inner">
+                        <p className="pb-6 pr-12 text-sm sm:text-base leading-relaxed text-[#666275]">{item.a}</p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
             7. Location, Social & Final CTA Footer
            ==================================================================== */}
-        <section id="visit" className="hairline-t bg-white pt-20 pb-14 sm:pt-28">
+        <section id="visit" className="bg-white pt-20 pb-14 sm:pt-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start" data-reveal>
               {/* Left: Clinic Brand, Map Facade, Address, Social */}
@@ -2058,7 +2246,10 @@ export default function App() {
               {CLINIC.name} ({CLINIC.localName}) · KB Waterfront, Kota Bharu, Kelantan
             </p>
           </div>
-          <div className="flex flex-wrap gap-5 text-xs font-semibold text-[#4A3D83]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#4A3D83]">
+            <a href={lang === 'en' ? '/bm/' : '/'} className="hover:underline">
+              {t.nav.altLangLabel}
+            </a>
             <a href={CLINIC.instagram} target="_blank" rel="noopener noreferrer" className="hover:underline">
               Instagram
             </a>
