@@ -9,10 +9,7 @@
       (function () {
         try {
           var saved = localStorage.getItem('lsdc_theme');
-          var isDark =
-            saved === 'dark' ||
-            (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) {
+          if (saved === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
             var m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', '#17151F');

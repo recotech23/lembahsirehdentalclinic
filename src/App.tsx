@@ -37,7 +37,7 @@ export default function App({
   const pendingHashRef = useRef<string | null>(null);
   const t = COPY[lang];
 
-  // Hydrate persisted manual preference or follow OS prefers-color-scheme live
+  // Default to light mode unless the user explicitly persisted dark mode
   useEffect(() => {
     const applyThemeDom = (next: Theme) => {
       setTheme(next);
@@ -52,27 +52,9 @@ export default function App({
 
     try {
       const saved = window.localStorage.getItem('lsdc_theme');
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      if (saved === 'dark' || saved === 'light') {
-        applyThemeDom(saved);
-      } else {
-        applyThemeDom(mq.matches ? 'dark' : 'light');
-      }
-
-      const onSystemChange = (e: MediaQueryListEvent) => {
-        try {
-          if (!window.localStorage.getItem('lsdc_theme')) {
-            applyThemeDom(e.matches ? 'dark' : 'light');
-          }
-        } catch {
-          // ignore storage errors
-        }
-      };
-
-      mq.addEventListener('change', onSystemChange);
-      return () => mq.removeEventListener('change', onSystemChange);
+      applyThemeDom(saved === 'dark' ? 'dark' : 'light');
     } catch {
-      return undefined;
+      // ignore storage errors
     }
   }, []);
 
