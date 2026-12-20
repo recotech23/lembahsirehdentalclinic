@@ -60,7 +60,13 @@
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
-  --theme-dur: 350ms;
+  --ease-interaction: ease-out;
+  --dur-micro: 180ms;
+  --dur-component: 300ms;
+  --dur-reveal: 520ms;
+  --dur-hero: 750ms;
+  --stagger: 95ms;
+  --theme-dur: 260ms;
 }
 
 /* Soft Midnight Purple Night Mode */
@@ -201,7 +207,7 @@ html[data-theme='dark'] .brand-logo-dark {
     border: 1px solid var(--hairline);
   }
 
-  /* Primary & Secondary Pill Buttons (200ms hover, -2px lift, 3px diagonal arrow shift) */
+  /* Primary & Secondary Pill Buttons (180ms hover, -2px lift, 0.98 press, 3px arrow shift) */
   .btn-indigo {
     display: inline-flex;
     align-items: center;
@@ -216,10 +222,10 @@ html[data-theme='dark'] .brand-logo-dark {
     font-size: 0.9rem;
     letter-spacing: -0.005em;
     transition:
-      transform 200ms var(--ease-calm),
-      background-color 200ms var(--ease-calm),
-      color 200ms var(--ease-calm),
-      box-shadow 200ms var(--ease-calm);
+      transform var(--dur-micro) var(--ease-interaction),
+      background-color var(--dur-micro) var(--ease-interaction),
+      color var(--dur-micro) var(--ease-interaction),
+      box-shadow var(--dur-micro) var(--ease-interaction);
     box-shadow: var(--cta-shadow);
     cursor: pointer;
   }
@@ -231,7 +237,7 @@ html[data-theme='dark'] .brand-logo-dark {
   }
 
   .btn-indigo:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.98);
   }
 
   .btn-indigo:disabled {
@@ -255,10 +261,10 @@ html[data-theme='dark'] .brand-logo-dark {
     font-weight: 600;
     font-size: 0.9rem;
     transition:
-      transform 200ms var(--ease-calm),
-      border-color 200ms var(--ease-calm),
-      background-color 200ms var(--ease-calm),
-      color 200ms var(--ease-calm);
+      transform var(--dur-micro) var(--ease-interaction),
+      border-color var(--dur-micro) var(--ease-interaction),
+      background-color var(--dur-micro) var(--ease-interaction),
+      color var(--dur-micro) var(--ease-interaction);
     cursor: pointer;
   }
 
@@ -270,13 +276,19 @@ html[data-theme='dark'] .brand-logo-dark {
   }
 
   .btn-outline:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-outline:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
   }
 
   /* Diagonal (3px) & horizontal (3px) arrow micro-interactions */
   .arrow-diag,
   .arrow-right {
-    transition: transform 200ms var(--ease-calm);
+    transition: transform var(--dur-micro) var(--ease-interaction);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -292,6 +304,121 @@ html[data-theme='dark'] .brand-logo-dark {
       transform: translate3d(3px, 0, 0);
     }
   }
+}
+
+/* Navigation active underline & scroll-state refinement */
+.site-header {
+  transition:
+    background-color var(--theme-dur) var(--ease-calm),
+    border-color var(--dur-component) var(--ease-calm),
+    box-shadow var(--dur-component) var(--ease-calm),
+    color var(--theme-dur) var(--ease-calm);
+}
+
+.site-header[data-scrolled='true'] {
+  border-bottom-color: var(--hairline-strong);
+  box-shadow: 0 8px 24px -20px rgba(29, 26, 39, 0.2);
+}
+
+html[data-theme='dark'] .site-header[data-scrolled='true'] {
+  box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.55);
+}
+
+.nav-underline {
+  transform: scaleX(0);
+  opacity: 0;
+  transform-origin: center;
+  transition:
+    transform var(--dur-component) var(--ease-calm),
+    opacity var(--dur-micro) var(--ease-interaction);
+}
+
+.nav-link[data-active='true'] .nav-underline {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.nav-link:hover .nav-underline {
+  opacity: 0.45;
+  transform: scaleX(0.65);
+}
+
+.nav-link[data-active='true']:hover .nav-underline {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Mobile menu panel & scrim smooth transitions */
+.mobile-nav-scrim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-component) var(--ease-calm);
+}
+
+.mobile-nav-scrim[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-nav-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0);
+  transition:
+    opacity var(--dur-component) var(--ease-calm),
+    transform var(--dur-component) var(--ease-calm),
+    visibility 0s linear var(--dur-component);
+}
+
+.mobile-nav-panel[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--dur-component) var(--ease-calm),
+    transform var(--dur-component) var(--ease-calm),
+    visibility 0s linear 0s;
+}
+
+/* One-time calm Hero entrance (plays once per load, content always readable) */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroPhotoReveal {
+  from {
+    opacity: 0.85;
+    transform: scale(1.028);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-enter .hero-stagger {
+  animation: heroFadeUp var(--dur-hero) var(--ease-calm) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.hero-enter .hero-line {
+  display: inline-block;
+  animation: heroFadeUp var(--dur-hero) var(--ease-calm) both;
+  animation-delay: calc(var(--i, 1) * var(--stagger));
+}
+
+.hero-enter .hero-photo-reveal {
+  animation: heroPhotoReveal 820ms var(--ease-calm) both;
+  animation-delay: calc(var(--i, 2) * var(--stagger));
 }
 
 /* Seamless Slow-Drift Infinite Marquee */
@@ -495,6 +622,17 @@ html.js-reveal [data-reveal].is-visible {
 
   .marquee-toggle {
     display: none;
+  }
+
+  .site-header,
+  .nav-underline,
+  .mobile-nav-scrim,
+  .mobile-nav-panel,
+  .hero-enter .hero-stagger,
+  .hero-enter .hero-line,
+  .hero-enter .hero-photo-reveal {
+    animation: none;
+    transition: none;
   }
 
   html.js-reveal [data-reveal] {

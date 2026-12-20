@@ -23,6 +23,8 @@ import { CLINIC, PHOTOS } from '../lib/clinic';
 import { buildPath } from '../lib/routing';
 import type { BookingRequestOptions, CareTab, DayInfo, Lang, ServiceId } from '../types/site';
 
+let hasPlayedHeroEntrance = false;
+
 function TypewriterTestimonial({
   quotes,
   lang,
@@ -204,6 +206,11 @@ export function HomePage({
   const [openServiceId, setOpenServiceId] = useState<ServiceId | null>(focusedServiceId ?? null);
   const [careTab, setCareTab] = useState<CareTab>('single');
   const [marqueePaused, setMarqueePaused] = useState(false);
+  const [heroAnimate] = useState(() => !hasPlayedHeroEntrance);
+
+  useEffect(() => {
+    hasPlayedHeroEntrance = true;
+  }, []);
 
   useEffect(() => {
     if (focusedServiceId) {
@@ -239,12 +246,15 @@ export function HomePage({
       {/* ====================================================================
           2. Booking-First Editorial Hero
          ==================================================================== */}
-      <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-14 sm:pt-10 sm:pb-20">
+      <section
+        id="hero"
+        className={`mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-14 sm:pt-10 sm:pb-20${heroAnimate ? ' hero-enter' : ''}`}
+      >
         <div className="mx-auto max-w-4xl text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="hero-stagger flex flex-wrap items-center justify-center gap-2" style={{ ['--i' as string]: 0 }}>
             <a
               href="#reviews"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-xs transition hover:border-[var(--brand-text)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-xs transition duration-200 hover:border-[var(--brand-text)]"
             >
               <Sparkles size={13} className="flex-none text-[var(--blush)]" aria-hidden="true" />
               <span>
@@ -263,16 +273,28 @@ export function HomePage({
           </div>
 
           <h1 className="font-serif-editorial mt-5 text-[clamp(2.75rem,6vw,4.95rem)] leading-[1.02] text-[var(--ink)] text-balance">
-            {t.hero.headlineLine1}{' '}
-            <em className="italic text-[var(--hero-italic)]">{t.hero.headlineItalic}</em>{' '}
-            {t.hero.headlineLine2}
+            <span className="hero-line" style={{ ['--i' as string]: 1 }}>
+              {t.hero.headlineLine1}
+            </span>{' '}
+            <em className="hero-line italic text-[var(--hero-italic)]" style={{ ['--i' as string]: 2 }}>
+              {t.hero.headlineItalic}
+            </em>{' '}
+            <span className="hero-line" style={{ ['--i' as string]: 3 }}>
+              {t.hero.headlineLine2}
+            </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+          <p
+            className="hero-stagger mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]"
+            style={{ ['--i' as string]: 4 }}
+          >
             {t.hero.subcopy}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+          <div
+            className="hero-stagger mt-7 flex flex-wrap items-center justify-center gap-3.5"
+            style={{ ['--i' as string]: 5 }}
+          >
             <button type="button" onClick={() => onOpenBooking({ service: 'scaling' })} className="btn-indigo">
               <span>{t.hero.primaryCta}</span>
               <ArrowUpRight size={17} className="arrow-diag" />
@@ -285,7 +307,10 @@ export function HomePage({
 
         {/* Editorial Photography Showcase */}
         <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] gap-5 items-stretch md:h-[520px]">
-          <div className="photo-zoom md:col-span-8 relative min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[16/10] md:aspect-auto md:h-full">
+          <div
+            className="photo-zoom hero-photo-reveal md:col-span-8 relative min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[16/10] md:aspect-auto md:h-full"
+            style={{ ['--i' as string]: 2 }}
+          >
             <div className="h-full w-full md:absolute md:inset-0">
               <ResponsivePhoto
                 photo={PHOTOS.heroChair}
@@ -301,7 +326,10 @@ export function HomePage({
           </div>
 
           <div className="md:col-span-4 flex flex-col gap-5 min-h-0 md:h-full">
-            <div className="photo-zoom relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[4/3] md:aspect-auto">
+            <div
+              className="photo-zoom hero-photo-reveal relative flex-1 min-h-0 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] aspect-[4/3] md:aspect-auto"
+              style={{ ['--i' as string]: 3 }}
+            >
               <div className="h-full w-full md:absolute md:inset-0">
                 <ResponsivePhoto
                   photo={PHOTOS.heroLounge}
@@ -312,7 +340,10 @@ export function HomePage({
               </div>
             </div>
 
-            <div className="theme-surface flex-none rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-6">
+            <div
+              className="theme-surface hero-stagger flex-none rounded-3xl border border-[var(--hairline)] bg-[var(--surface-white)] p-6"
+              style={{ ['--i' as string]: 4 }}
+            >
               <div className="flex items-center gap-1.5 text-[var(--brand-text)]">
                 <span className="text-sm tracking-widest text-[var(--star-color)]" aria-label="5 stars">
                   ★★★★★

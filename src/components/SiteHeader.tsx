@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { COPY } from '../data/homeCopy';
 import { CLINIC } from '../lib/clinic';
@@ -35,6 +35,46 @@ export function SiteHeader({
   onBookClick: () => void;
 }) {
   const t = COPY[lang];
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<'home' | 'treatments' | 'faq' | 'contact'>('home');
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (route !== 'home') return;
+    const sectionIds: Array<{ id: string; navId: 'treatments' | 'faq' | 'contact' }> = [
+      { id: 'treatments', navId: 'treatments' },
+      { id: 'faq', navId: 'faq' },
+      { id: 'visit', navId: 'contact' },
+    ];
+
+    const computeActive = () => {
+      const marker = window.scrollY + 180;
+      let current: 'home' | 'treatments' | 'faq' | 'contact' = 'home';
+      for (const s of sectionIds) {
+        const el = document.getElementById(s.id);
+        if (el && el.offsetTop <= marker) {
+          current = s.navId;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    computeActive();
+    window.addEventListener('scroll', computeActive, { passive: true });
+    window.addEventListener('resize', computeActive, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', computeActive);
+      window.removeEventListener('resize', computeActive);
+    };
+  }, [route, lang]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -56,7 +96,7 @@ export function SiteHeader({
       id: 'home',
       label: t.nav.home,
       href: homeHref,
-      isActive: route === 'home',
+      isActive: route === 'home' && activeSection === 'home',
       isCurrentPage: route === 'home',
     },
     {
@@ -70,21 +110,21 @@ export function SiteHeader({
       id: 'treatments',
       label: t.nav.treatments,
       href: treatmentsHref,
-      isActive: route === 'braces',
+      isActive: route === 'braces' || (route === 'home' && activeSection === 'treatments'),
       isCurrentPage: false,
     },
     {
       id: 'faq',
       label: t.nav.faq,
       href: faqHref,
-      isActive: false,
+      isActive: route === 'home' && activeSection === 'faq',
       isCurrentPage: false,
     },
     {
       id: 'contact',
       label: t.nav.contact,
       href: contactHref,
-      isActive: false,
+      isActive: route === 'home' && activeSection === 'contact',
       isCurrentPage: false,
     },
   ];
@@ -97,7 +137,10 @@ export function SiteHeader({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-md">
+    <header
+      data-scrolled={scrolled ? 'true' : undefined}
+      className="site-header sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-sm"
+    >
       <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
         <a
           href={homeHref}
@@ -132,20 +175,19 @@ export function SiteHeader({
               key={item.id}
               href={item.href}
               aria-current={item.isCurrentPage ? 'page' : undefined}
+              data-active={item.isActive ? 'true' : 'false'}
               onClick={(e) => handleLinkClick(e, item.href)}
-              className={`relative py-1 transition-colors ${
+              className={`nav-link relative py-1 transition-colors duration-200 ${
                 item.isActive
                   ? 'font-semibold text-[var(--brand-text)]'
                   : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
               }`}
             >
               {item.label}
-              {item.isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 -bottom-1 mx-auto h-0.5 w-4 rounded-full bg-[var(--blush)]"
-                />
-              )}
+              <span
+                aria-hidden="true"
+                className="nav-underline absolute inset-x-0 -bottom-1 mx-auto h-0.5 w-4 rounded-full bg-[var(--blush)]"
+              />
             </a>
           ))}
         </nav>
@@ -205,45 +247,49 @@ export function SiteHeader({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? t.nav.closeMenuLabel : t.nav.openMenuLabel}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] cursor-pointer"
+            aria-controls="mobile-navigation-drawer"
+            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] transition duration-200 hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] active:scale-95 cursor-pointer"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Dropdown + Click-Outside Scrim */}
-      {mobileMenuOpen && (
-        <>
-          <div
-            className="fixed inset-x-0 top-[77px] bottom-0 z-30 bg-[var(--modal-backdrop)] backdrop-blur-[2px] lg:hidden"
-            aria-hidden="true"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative z-40 lg:hidden border-t border-[var(--hairline)] bg-[var(--canvas)] px-6 py-5 shadow-lg">
-            <nav aria-label="Mobile Navigation" className="flex flex-col divide-y divide-[var(--hairline)]">
-              {navItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  aria-current={item.isCurrentPage ? 'page' : undefined}
-                  onClick={(e) => handleLinkClick(e, item.href)}
-                  className={`font-serif-editorial flex items-center justify-between py-3 text-2xl transition-colors ${
-                    item.isActive ? 'text-[var(--brand-text)]' : 'text-[var(--ink)] hover:text-[var(--brand-text)]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {item.isActive && <span className="h-2 w-2 rounded-full bg-[var(--blush)]" aria-hidden="true" />}
-                </a>
-              ))}
-            </nav>
-            <button type="button" onClick={onBookClick} className="btn-indigo mt-4 w-full">
-              <span>{t.nav.book}</span>
-              <ArrowUpRight size={16} className="arrow-diag" />
-            </button>
-          </div>
-        </>
-      )}
+      {/* Mobile Nav Dropdown + Click-Outside Scrim (CSS animated) */}
+      <div
+        data-open={mobileMenuOpen ? 'true' : 'false'}
+        className="mobile-nav-scrim absolute inset-x-0 top-[77px] h-[calc(100dvh-77px)] z-30 bg-[var(--modal-backdrop)] lg:hidden"
+        aria-hidden="true"
+        onClick={() => setMobileMenuOpen(false)}
+      />
+      <div
+        id="mobile-navigation-drawer"
+        data-open={mobileMenuOpen ? 'true' : 'false'}
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+        className="mobile-nav-panel absolute inset-x-0 top-[77px] z-40 lg:hidden border-t border-[var(--hairline)] bg-[var(--canvas)] px-6 py-5 shadow-lg"
+      >
+        <nav aria-label="Mobile Navigation" className="flex flex-col divide-y divide-[var(--hairline)]">
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              aria-current={item.isCurrentPage ? 'page' : undefined}
+              onClick={(e) => handleLinkClick(e, item.href)}
+              className={`font-serif-editorial flex items-center justify-between py-3 text-2xl transition-colors ${
+                item.isActive ? 'text-[var(--brand-text)]' : 'text-[var(--ink)] hover:text-[var(--brand-text)]'
+              }`}
+            >
+              <span>{item.label}</span>
+              {item.isActive && <span className="h-2 w-2 rounded-full bg-[var(--blush)]" aria-hidden="true" />}
+            </a>
+          ))}
+        </nav>
+        <button type="button" onClick={onBookClick} className="btn-indigo mt-4 w-full">
+          <span>{t.nav.book}</span>
+          <ArrowUpRight size={16} className="arrow-diag" />
+        </button>
+      </div>
     </header>
   );
 }

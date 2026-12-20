@@ -227,6 +227,9 @@ export default function App({
       }
 
       pendingHashRef.current = hash || null;
+      if (parsed.route === 'home' && !hash) {
+        setFocusedHomeService(null);
+      }
       setLang(parsed.lang);
       setRoute(parsed.route);
 
