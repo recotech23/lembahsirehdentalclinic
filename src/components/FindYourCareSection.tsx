@@ -45,9 +45,9 @@ export function FindYourCareSection({
     <section
       id="find-care"
       aria-labelledby="find-care-heading"
-      className="mx-auto max-w-6xl px-5 sm:px-8 pt-16 pb-6 sm:pt-24 sm:pb-10"
+      className="mx-auto max-w-6xl px-5 sm:px-8 pt-14 pb-8 sm:pt-20 sm:pb-12"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start" data-reveal>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center" data-reveal>
         {/* Left: Editorial Heading + Interactive 5-Concern Selector + Contextual CTA */}
         <div className="lg:col-span-6 flex flex-col">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-text)]">
@@ -121,7 +121,7 @@ export function FindYourCareSection({
             })}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
             <button
               type="button"
               onClick={() =>
@@ -130,7 +130,7 @@ export function FindYourCareSection({
                   contextNote: active.bookingContextNote,
                 })
               }
-              className="btn-indigo"
+              className="btn-indigo w-full sm:w-auto"
             >
               <span>{active.ctaLabel}</span>
               <ArrowUpRight size={17} className="arrow-diag" />
@@ -144,7 +144,7 @@ export function FindYourCareSection({
                   e.preventDefault();
                   onNavigate(bracesHref);
                 }}
-                className="btn-outline"
+                className="btn-outline w-full sm:w-auto !text-xs sm:!text-sm"
               >
                 <span>{active.secondaryLinkLabel}</span>
                 <ArrowRight size={15} className="arrow-right" />
@@ -153,7 +153,7 @@ export function FindYourCareSection({
               <button
                 type="button"
                 onClick={() => onExploreTreatment(active.serviceId)}
-                className="btn-outline"
+                className="btn-outline w-full sm:w-auto !text-xs sm:!text-sm"
               >
                 <span>{active.secondaryLinkLabel}</span>
                 <ArrowRight size={15} className="arrow-right" />
@@ -167,9 +167,9 @@ export function FindYourCareSection({
         </div>
 
         {/* Right: Asymmetric Soft-Lavender Visual Showcase + Calm Educational Panel */}
-        <div className="lg:col-span-6 lg:pt-2">
+        <div className="lg:col-span-6">
           <div
-            className="theme-surface relative overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-6 sm:p-8"
+            className="theme-surface relative overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-5 sm:p-7"
             style={{ boxShadow: 'var(--review-card-shadow)' }}
           >
             {/* Dynamic Visual Badge */}
