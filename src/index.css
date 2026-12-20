@@ -555,6 +555,20 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
   animation: contentCrossfade 300ms var(--ease-calm) both;
 }
 
+/* Subtle calm floating motion for decorative dental illustrations */
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.smile-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
 /* Sliding Active-Tab Pill Indicator */
 .care-tab-indicator {
   position: absolute;
@@ -681,7 +695,8 @@ html.js-reveal [data-reveal].is-visible {
 
   .theme-icon-swap,
   .quote-crossfade,
-  .panel-crossfade {
+  .panel-crossfade,
+  .smile-float {
     animation: none;
   }
 
