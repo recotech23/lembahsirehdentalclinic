@@ -131,19 +131,36 @@ body {
   background-color: var(--canvas);
   overflow-x: clip;
   line-height: 1.6;
-  transition: background-color var(--theme-dur) var(--ease-calm), color var(--theme-dur) var(--ease-calm);
 }
 
-/* Smooth 350ms theme transition across structural surfaces */
-header,
-section,
-footer,
-article,
-.theme-surface {
+/* Smooth 260ms theme transition across structural surfaces (skipped on initial load) */
+html.theme-ready body,
+html.theme-ready header,
+html.theme-ready section,
+html.theme-ready footer,
+html.theme-ready article,
+html.theme-ready .theme-surface {
   transition:
     background-color var(--theme-dur) var(--ease-calm),
     border-color var(--theme-dur) var(--ease-calm),
     color var(--theme-dur) var(--ease-calm);
+}
+
+/* Refined Sun / Moon icon swap */
+@keyframes themeIconIn {
+  from {
+    opacity: 0;
+    transform: rotate(-28deg) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.theme-icon-swap {
+  display: inline-flex;
+  animation: themeIconIn 220ms var(--ease-calm) both;
 }
 
 ::selection {
@@ -468,11 +485,15 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
 .service-accordion {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 400ms var(--ease-calm);
+  transition: grid-template-rows 340ms var(--ease-calm);
 }
 
 .service-row[data-open="true"] .service-accordion {
   grid-template-rows: 1fr;
+}
+
+.service-row[data-open="true"] {
+  background-color: var(--surface-row-hover);
 }
 
 .service-plus-icon {
@@ -486,12 +507,22 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
 .service-accordion-inner {
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0s linear 400ms;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 260ms var(--ease-calm),
+    transform 300ms var(--ease-calm),
+    visibility 0s linear 340ms;
 }
 
 .service-row[data-open="true"] .service-accordion-inner {
   visibility: visible;
-  transition: visibility 0s linear 0s;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 320ms var(--ease-calm) 60ms,
+    transform 340ms var(--ease-calm) 40ms,
+    visibility 0s linear 0s;
 }
 
 /* Editorial Photo Frame Zoom (Fine-pointer hover only, restrained 1.025x scale) */
@@ -505,27 +536,46 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
   }
 }
 
-/* Typewriter Cursor */
-.typewriter-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 0.92em;
-  margin-left: 4px;
-  vertical-align: -0.08em;
-  background-color: var(--blush);
-  animation: cursorBlink 0.9s steps(2, start) infinite;
+/* Patient Review Quote & Care Tab Panel Crossfade (4-8px subtle lift) */
+@keyframes contentCrossfade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-@keyframes cursorBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+.quote-crossfade {
+  animation: contentCrossfade 380ms var(--ease-calm) both;
 }
 
-/* Scroll Reveal Choreography (500ms, 12px translateY, progressive enhancement) */
+.panel-crossfade {
+  animation: contentCrossfade 300ms var(--ease-calm) both;
+}
+
+/* Sliding Active-Tab Pill Indicator */
+.care-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background-color: var(--indigo);
+  box-shadow: 0 2px 8px -2px rgba(29, 26, 39, 0.22);
+  transition:
+    transform var(--dur-component) var(--ease-calm),
+    width var(--dur-component) var(--ease-calm);
+  pointer-events: none;
+}
+
+/* Scroll Reveal Choreography (520ms, 12px translateY, progressive enhancement) */
 html.js-reveal [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 12px, 0);
-  transition: opacity 500ms var(--ease-calm), transform 500ms var(--ease-calm);
+  transition: opacity var(--dur-reveal) var(--ease-calm), transform var(--dur-reveal) var(--ease-calm);
 }
 
 html.js-reveal [data-reveal].is-visible {
@@ -564,12 +614,22 @@ html.js-reveal [data-reveal].is-visible {
     scroll-behavior: auto;
   }
 
-  body,
-  header,
-  section,
-  footer,
-  article,
-  .theme-surface {
+  html.theme-ready body,
+  html.theme-ready header,
+  html.theme-ready section,
+  html.theme-ready footer,
+  html.theme-ready article,
+  html.theme-ready .theme-surface {
+    transition: none;
+  }
+
+  .theme-icon-swap,
+  .quote-crossfade,
+  .panel-crossfade {
+    animation: none;
+  }
+
+  .care-tab-indicator {
     transition: none;
   }
 
@@ -653,10 +713,5 @@ html.js-reveal [data-reveal].is-visible {
   .modal-card {
     animation: none;
     transition: none;
-  }
-
-  .typewriter-cursor {
-    display: none;
-    animation: none;
   }
 }

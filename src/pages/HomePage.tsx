@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -25,7 +25,7 @@ import type { BookingRequestOptions, CareTab, DayInfo, Lang, ServiceId } from '.
 
 let hasPlayedHeroEntrance = false;
 
-function TypewriterTestimonial({
+function PatientReviewCarousel({
   quotes,
   lang,
   pauseLabel,
@@ -37,10 +37,11 @@ function TypewriterTestimonial({
   playLabel: string;
 }) {
   const [index, setIndex] = useState(0);
-  const [displayed, setDisplayed] = useState(quotes[0]?.text ?? '');
-  const [isTyping, setIsTyping] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,38 +52,15 @@ function TypewriterTestimonial({
   }, []);
 
   const current = quotes[index % quotes.length];
+  const effectivelyPaused = reduced || paused || hoverPaused || focusPaused;
 
   useEffect(() => {
-    if (reduced) {
-      setDisplayed(current.text);
-      setIsTyping(false);
-      return;
-    }
-
-    let charIdx = 0;
-    setDisplayed('');
-    setIsTyping(true);
-    let advanceTimer: number | undefined;
-
-    const typeTimer = window.setInterval(() => {
-      charIdx += 1;
-      setDisplayed(current.text.slice(0, charIdx));
-      if (charIdx >= current.text.length) {
-        window.clearInterval(typeTimer);
-        setIsTyping(false);
-        if (!paused) {
-          advanceTimer = window.setTimeout(() => {
-            setIndex((prev) => (prev + 1) % quotes.length);
-          }, 4200);
-        }
-      }
-    }, 32);
-
-    return () => {
-      window.clearInterval(typeTimer);
-      if (advanceTimer) window.clearTimeout(advanceTimer);
-    };
-  }, [current.text, quotes.length, reduced, lang, paused]);
+    if (effectivelyPaused || quotes.length <= 1) return;
+    const timer = window.setTimeout(() => {
+      setIndex((prev) => (prev + 1) % quotes.length);
+    }, 8500);
+    return () => window.clearTimeout(timer);
+  }, [index, quotes.length, lang, effectivelyPaused]);
 
   const goPrev = () => setIndex((prev) => (prev - 1 + quotes.length) % quotes.length);
   const goNext = () => setIndex((prev) => (prev + 1) % quotes.length);
@@ -97,8 +75,34 @@ function TypewriterTestimonial({
     }
   };
 
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const delta = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(delta) < 40) return;
+    if (delta < 0) goNext();
+    else goPrev();
+  };
+
   return (
-    <div className="mx-auto max-w-3xl text-center">
+    <div
+      className="mx-auto max-w-3xl text-center"
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setFocusPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocusPaused(false);
+        }
+      }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <div
         className="mb-3 flex items-center justify-center gap-1 text-base tracking-[0.22em] text-[var(--star-color)]"
         aria-label="5 stars"
@@ -113,16 +117,21 @@ function TypewriterTestimonial({
         aria-atomic="true"
         className="min-h-[140px] sm:min-h-[155px] flex items-center justify-center"
       >
-        <blockquote className="font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[var(--ink)] text-balance">
+        <blockquote
+          key={`${lang}-${index}`}
+          className="quote-crossfade font-serif-editorial text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.12] text-[var(--ink)] text-balance"
+        >
           <span className="text-[var(--brand-text)]" aria-hidden="true">“</span>
-          {displayed}
-          {isTyping && !reduced && <span className="typewriter-cursor" aria-hidden="true" />}
+          {current.text}
           <span className="text-[var(--brand-text)]" aria-hidden="true">”</span>
         </blockquote>
       </div>
 
       <div className="mt-5 flex justify-center">
-        <p className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-lavender)] px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--muted)]">
+        <p
+          key={`${lang}-detail-${index}`}
+          className="quote-crossfade inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-lavender)] px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--muted)]"
+        >
           {current.detail}
         </p>
       </div>
@@ -132,7 +141,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goPrev}
           aria-label="Previous patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] active:scale-95 cursor-pointer"
         >
           <ChevronLeft size={18} />
         </button>
@@ -156,7 +165,7 @@ function TypewriterTestimonial({
             >
               <span
                 aria-hidden="true"
-                className={`block h-2 rounded-full transition-all duration-200 ${
+                className={`block h-2 rounded-full transition-all duration-300 ${
                   i === index ? 'w-7 bg-[var(--indigo)]' : 'w-2 bg-[var(--hairline-strong)] group-hover:bg-[var(--brand-text)]'
                 }`}
               />
@@ -168,7 +177,7 @@ function TypewriterTestimonial({
           type="button"
           onClick={goNext}
           aria-label="Next patient quote"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] active:scale-95 cursor-pointer"
         >
           <ChevronRight size={18} />
         </button>
@@ -179,7 +188,7 @@ function TypewriterTestimonial({
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
             aria-label={paused ? playLabel : pauseLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--muted)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--muted)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] active:scale-95 cursor-pointer"
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -207,10 +216,30 @@ export function HomePage({
   const [careTab, setCareTab] = useState<CareTab>('single');
   const [marqueePaused, setMarqueePaused] = useState(false);
   const [heroAnimate] = useState(() => !hasPlayedHeroEntrance);
+  const careTabListRef = useRef<HTMLDivElement>(null);
+  const singleTabRef = useRef<HTMLButtonElement>(null);
+  const plansTabRef = useRef<HTMLButtonElement>(null);
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number } | null>(null);
 
   useEffect(() => {
     hasPlayedHeroEntrance = true;
   }, []);
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const activeEl = careTab === 'single' ? singleTabRef.current : plansTabRef.current;
+      if (!activeEl) return;
+      setTabIndicator({ left: activeEl.offsetLeft, width: activeEl.offsetWidth });
+    };
+    updateIndicator();
+    if (typeof ResizeObserver !== 'undefined' && careTabListRef.current) {
+      const ro = new ResizeObserver(updateIndicator);
+      ro.observe(careTabListRef.current);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [careTab, lang]);
 
   useEffect(() => {
     if (focusedServiceId) {
@@ -617,7 +646,7 @@ export function HomePage({
               </a>
             </div>
 
-            <TypewriterTestimonial
+            <PatientReviewCarousel
               quotes={t.testimonials.quotes}
               lang={lang}
               pauseLabel={t.testimonials.pauseLabel}
@@ -643,38 +672,51 @@ export function HomePage({
             <p className="mt-4 text-base text-[var(--muted)]">{t.care.lead}</p>
           </div>
 
-          {/* Segmented Pill Toggle */}
+          {/* Segmented Pill Toggle with Sliding Active Indicator */}
           <div
-            className="inline-flex self-start rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-lavender)] p-1"
+            ref={careTabListRef}
+            className="relative inline-flex self-start rounded-full border border-[var(--hairline-subtle)] bg-[var(--surface-lavender)] p-1"
             role="tablist"
             aria-label="Care options toggle"
             onKeyDown={onCareTabKeyDown}
           >
+            {tabIndicator && (
+              <span
+                aria-hidden="true"
+                className="care-tab-indicator"
+                style={{
+                  width: `${tabIndicator.width}px`,
+                  transform: `translate3d(${tabIndicator.left}px, 0, 0)`,
+                }}
+              />
+            )}
             <button
+              ref={singleTabRef}
               id="care-tab-single"
               type="button"
               role="tab"
               aria-selected={careTab === 'single'}
               aria-controls="care-tabpanel"
               onClick={() => setCareTab('single')}
-              className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
+              className={`relative z-10 min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-300 cursor-pointer ${
                 careTab === 'single'
-                  ? 'bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                  ? `${!tabIndicator ? 'bg-[var(--indigo)] ' : ''}text-[var(--indigo-fg)]`
                   : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
               }`}
             >
               {t.care.tabs.single}
             </button>
             <button
+              ref={plansTabRef}
               id="care-tab-plans"
               type="button"
               role="tab"
               aria-selected={careTab === 'plans'}
               aria-controls="care-tabpanel"
               onClick={() => setCareTab('plans')}
-              className={`min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
+              className={`relative z-10 min-h-[42px] rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-300 cursor-pointer ${
                 careTab === 'plans'
-                  ? 'bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-sm'
+                  ? `${!tabIndicator ? 'bg-[var(--indigo)] ' : ''}text-[var(--indigo-fg)]`
                   : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
               }`}
             >
@@ -684,11 +726,11 @@ export function HomePage({
         </div>
 
         <div
+          key={`${lang}-${careTab}`}
           id="care-tabpanel"
           role="tabpanel"
           aria-labelledby={careTab === 'single' ? 'care-tab-single' : 'care-tab-plans'}
-          className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-          data-reveal
+          className="panel-crossfade mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {activeCareCards.map((card) => (
             <div

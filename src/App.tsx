@@ -56,6 +56,11 @@ export default function App({
     } catch {
       // ignore storage errors
     }
+
+    const readyFrame = window.requestAnimationFrame(() => {
+      document.documentElement.classList.add('theme-ready');
+    });
+    return () => window.cancelAnimationFrame(readyFrame);
   }, []);
 
   const toggleTheme = () => {

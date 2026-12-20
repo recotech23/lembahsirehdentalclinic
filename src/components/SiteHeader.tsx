@@ -202,7 +202,9 @@ export function SiteHeader({
             title={theme === 'dark' ? t.nav.lightModeLabel : t.nav.darkModeLabel}
             className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] transition duration-200 hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
           >
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            <span key={theme} className="theme-icon-swap">
+              {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            </span>
           </button>
 
           {/* EN | BM Pill Switch */}
