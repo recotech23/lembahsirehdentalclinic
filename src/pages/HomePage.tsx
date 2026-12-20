@@ -9,9 +9,7 @@ import {
   Clock,
   CreditCard,
   MapPin,
-  Pause,
   Phone,
-  Play,
   Plus,
   Sparkles,
 } from 'lucide-react';
@@ -28,17 +26,12 @@ let hasPlayedHeroEntrance = false;
 function PatientReviewCarousel({
   quotes,
   lang,
-  pauseLabel,
-  playLabel,
 }: {
   quotes: Array<{ text: string; detail: string }>;
   lang: Lang;
-  pauseLabel: string;
-  playLabel: string;
 }) {
   const [index, setIndex] = useState(0);
   const [reduced, setReduced] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -52,7 +45,7 @@ function PatientReviewCarousel({
   }, []);
 
   const current = quotes[index % quotes.length];
-  const effectivelyPaused = reduced || paused || hoverPaused || focusPaused;
+  const effectivelyPaused = reduced || hoverPaused || focusPaused;
 
   useEffect(() => {
     if (effectivelyPaused || quotes.length <= 1) return;
@@ -181,18 +174,6 @@ function PatientReviewCarousel({
         >
           <ChevronRight size={18} />
         </button>
-
-        {!reduced && (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-pressed={paused}
-            aria-label={paused ? playLabel : pauseLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--muted)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] active:scale-95 cursor-pointer"
-          >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
-        )}
       </div>
     </div>
   );
@@ -214,7 +195,6 @@ export function HomePage({
   const t = COPY[lang];
   const [openServiceId, setOpenServiceId] = useState<ServiceId | null>(focusedServiceId ?? null);
   const [careTab, setCareTab] = useState<CareTab>('single');
-  const [marqueePaused, setMarqueePaused] = useState(false);
   const [heroAnimate] = useState(() => !hasPlayedHeroEntrance);
   const careTabListRef = useRef<HTMLDivElement>(null);
   const singleTabRef = useRef<HTMLButtonElement>(null);
@@ -391,11 +371,10 @@ export function HomePage({
           3. Subtle Infinite Marquee Strip
          ==================================================================== */}
       <section
-        className="marquee-section flex items-center hairline-t hairline-b bg-[var(--surface-white)] py-4"
+        className="marquee-section hairline-t hairline-b bg-[var(--surface-white)] py-4"
         aria-label="Clinic trust highlights"
-        data-paused={marqueePaused ? 'true' : undefined}
       >
-        <div className="marquee-viewport flex-1 min-w-0">
+        <div className="marquee-viewport">
           <div className="marquee-rail">
             {[0, 1].map((trackIdx) => (
               <div
@@ -426,23 +405,6 @@ export function HomePage({
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setMarqueePaused((p) => !p)}
-          aria-pressed={marqueePaused}
-          aria-label={
-            marqueePaused
-              ? lang === 'bm'
-                ? 'Teruskan sorotan klinik'
-                : 'Resume clinic highlights'
-              : lang === 'bm'
-              ? 'Jeda sorotan klinik'
-              : 'Pause clinic highlights'
-          }
-          className="marquee-toggle flex-none mr-3 sm:mr-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] transition duration-200 hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
-        >
-          {marqueePaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-        </button>
       </section>
 
       {/* ====================================================================
@@ -649,8 +611,6 @@ export function HomePage({
             <PatientReviewCarousel
               quotes={t.testimonials.quotes}
               lang={lang}
-              pauseLabel={t.testimonials.pauseLabel}
-              playLabel={t.testimonials.playLabel}
             />
           </div>
         </div>

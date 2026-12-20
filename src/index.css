@@ -454,8 +454,7 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
 }
 
 .marquee-viewport:hover .marquee-rail,
-.marquee-viewport:focus-within .marquee-rail,
-.marquee-section[data-paused="true"] .marquee-rail {
+.marquee-viewport:focus-within .marquee-rail {
   animation-play-state: paused;
 }
 
@@ -735,10 +734,6 @@ html.js-reveal [data-reveal].is-visible {
     .marquee-sep {
       display: none;
     }
-  }
-
-  .marquee-toggle {
-    display: none;
   }
 
   .site-header,
