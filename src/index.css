@@ -305,13 +305,19 @@ html[data-theme='dark'] .brand-logo-dark {
 .marquee-rail {
   display: flex;
   width: max-content;
-  animation: marqueeDrift 72s linear infinite;
+  animation: marqueeDrift 140s linear infinite;
   will-change: transform;
 }
 
 .marquee-viewport:hover .marquee-rail,
-.marquee-viewport:focus-within .marquee-rail {
+.marquee-viewport:focus-within .marquee-rail,
+.marquee-section[data-paused="true"] .marquee-rail {
   animation-play-state: paused;
+}
+
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .marquee-group {
@@ -440,8 +446,55 @@ html.js-reveal [data-reveal].is-visible {
     transition: none;
   }
 
+  .marquee-viewport {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
   .marquee-rail {
     animation: none;
+    width: 100%;
+    transform: none;
+    justify-content: center;
+    will-change: auto;
+  }
+
+  .marquee-track {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .marquee-dup {
+    display: none;
+  }
+
+  .marquee-group {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    column-gap: 1.5rem;
+    row-gap: 0.5rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .marquee-item {
+    gap: 1.5rem;
+  }
+
+  .marquee-item:last-child .marquee-sep {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .marquee-sep {
+      display: none;
+    }
+  }
+
+  .marquee-toggle {
+    display: none;
   }
 
   html.js-reveal [data-reveal] {

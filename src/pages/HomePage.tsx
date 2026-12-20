@@ -201,8 +201,9 @@ export function HomePage({
   onOpenBooking: (options?: BookingRequestOptions) => void;
 }) {
   const t = COPY[lang];
-  const [openServiceId, setOpenServiceId] = useState<ServiceId | null>(focusedServiceId ?? 'scaling');
+  const [openServiceId, setOpenServiceId] = useState<ServiceId | null>(focusedServiceId ?? null);
   const [careTab, setCareTab] = useState<CareTab>('single');
+  const [marqueePaused, setMarqueePaused] = useState(false);
 
   useEffect(() => {
     if (focusedServiceId) {
@@ -329,23 +330,59 @@ export function HomePage({
       {/* ====================================================================
           3. Subtle Infinite Marquee Strip
          ==================================================================== */}
-      <section className="hairline-t hairline-b bg-[var(--surface-white)] py-4" aria-label="Clinic trust highlights">
-        <div className="marquee-viewport">
+      <section
+        className="marquee-section flex items-center hairline-t hairline-b bg-[var(--surface-white)] py-4"
+        aria-label="Clinic trust highlights"
+        data-paused={marqueePaused ? 'true' : undefined}
+      >
+        <div className="marquee-viewport flex-1 min-w-0">
           <div className="marquee-rail">
-            {[0, 1].map((dup) => (
-              <div key={dup} className="marquee-group" aria-hidden={dup === 1}>
-                {t.marquee.map((item) => (
-                  <div key={`${dup}-${item}`} className="flex items-center gap-9 whitespace-nowrap">
-                    <span className="text-xs sm:text-sm font-semibold tracking-wide text-[var(--brand-text)]">{item}</span>
-                    <span className="text-[var(--blush)] text-sm" aria-hidden="true">
-                      ✦
-                    </span>
-                  </div>
-                ))}
+            {[0, 1].map((trackIdx) => (
+              <div
+                key={trackIdx}
+                className={`marquee-track${trackIdx === 1 ? ' marquee-dup' : ''}`}
+                aria-hidden={trackIdx === 1 ? true : undefined}
+              >
+                {[0, 1].map((copyIdx) => {
+                  const isDuplicate = trackIdx === 1 || copyIdx === 1;
+                  return (
+                    <div
+                      key={`${trackIdx}-${copyIdx}`}
+                      className={`marquee-group${isDuplicate ? ' marquee-dup' : ''}`}
+                      aria-hidden={isDuplicate ? true : undefined}
+                    >
+                      {t.marquee.map((item) => (
+                        <div key={`${trackIdx}-${copyIdx}-${item}`} className="marquee-item flex items-center gap-9 whitespace-nowrap">
+                          <span className="text-xs sm:text-sm font-semibold tracking-wide text-[var(--brand-text)]">{item}</span>
+                          <span className="marquee-sep text-[var(--blush)] text-sm" aria-hidden="true">
+                            ✦
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setMarqueePaused((p) => !p)}
+          aria-pressed={marqueePaused}
+          aria-label={
+            marqueePaused
+              ? lang === 'bm'
+                ? 'Teruskan sorotan klinik'
+                : 'Resume clinic highlights'
+              : lang === 'bm'
+              ? 'Jeda sorotan klinik'
+              : 'Pause clinic highlights'
+          }
+          className="marquee-toggle flex-none mr-3 sm:mr-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--brand-text)] transition duration-200 hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender)] cursor-pointer"
+        >
+          {marqueePaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+        </button>
       </section>
 
       {/* ====================================================================
