@@ -583,29 +583,86 @@ html.js-reveal [data-reveal].is-visible {
   transform: translate3d(0, 0, 0);
 }
 
-/* Modal Backdrop & Dialog Entrance */
+/* Modal Backdrop & Dialog Entrance / Exit */
 .modal-backdrop {
-  animation: fadeIn 200ms var(--ease-calm) forwards;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-calm);
+}
+
+.modal-backdrop[data-state='open'] {
+  opacity: 1;
 }
 
 .modal-card {
-  animation: modalRise 320ms var(--ease-calm) forwards;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  transition:
+    opacity 240ms var(--ease-calm),
+    transform 280ms var(--ease-calm);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.modal-backdrop[data-state='open'] .modal-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-@keyframes modalRise {
+/* Modal step horizontal transitions */
+@keyframes stepSlideForward {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.99);
+    transform: translate3d(14px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
+}
+
+@keyframes stepSlideBack {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.modal-step-forward {
+  animation: stepSlideForward 260ms var(--ease-calm) both;
+}
+
+.modal-step-back {
+  animation: stepSlideBack 260ms var(--ease-calm) both;
+}
+
+.modal-progress-fill {
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-calm);
+}
+
+/* Mobile sticky booking bar smooth entrance/exit */
+.mobile-sticky-cta {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 130%, 0);
+  transition:
+    transform var(--dur-component) var(--ease-calm),
+    opacity var(--dur-component) var(--ease-calm),
+    visibility 0s linear var(--dur-component);
+}
+
+.mobile-sticky-cta[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform var(--dur-component) var(--ease-calm),
+    opacity var(--dur-component) var(--ease-calm),
+    visibility 0s linear 0s;
 }
 
 /* Respect Reduced Motion */
@@ -710,7 +767,11 @@ html.js-reveal [data-reveal].is-visible {
   .arrow-diag,
   .arrow-right,
   .modal-backdrop,
-  .modal-card {
+  .modal-card,
+  .modal-step-forward,
+  .modal-step-back,
+  .modal-progress-fill,
+  .mobile-sticky-cta {
     animation: none;
     transition: none;
   }

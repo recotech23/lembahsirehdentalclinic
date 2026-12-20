@@ -348,6 +348,7 @@ export default function App({
 
       <MobileStickyCta
         lang={lang}
+        route={route}
         visible={!mobileMenuOpen && !modalOpen}
         ctaLabel={stickyLabel}
         onBookClick={() => openBooking()}

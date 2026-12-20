@@ -30,11 +30,15 @@ export function BookingModal({
   const firstOpenDay = firstOpenDayObj?.fullLabel ?? '';
 
   const [step, setStep] = useState<1 | 2>(1);
+  const [stepDir, setStepDir] = useState<'forward' | 'back'>('forward');
   const [serviceId, setServiceId] = useState<ServiceId>(initialService);
   const [selectedDay, setSelectedDay] = useState<string>(firstOpenDay);
   const [selectedTime, setSelectedTime] = useState<string>(TIME_SLOTS[0].label);
   const [patientName, setPatientName] = useState('');
+  const [nameError, setNameError] = useState(false);
   const [comfortNote, setComfortNote] = useState('');
+  const [mounted, setMounted] = useState(open);
+  const [visualState, setVisualState] = useState<'open' | 'closed'>('closed');
   const nameInputRef = useRef<HTMLInputElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -50,10 +54,27 @@ export function BookingModal({
     return slotMinutes <= dayInfo.minutes + BOOKING_LEAD_BUFFER_MIN;
   };
 
+  // Smooth mount/exit lifecycle preserving focus restoration
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      const frame = window.requestAnimationFrame(() => {
+        setVisualState('open');
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+    setVisualState('closed');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const exitTimer = window.setTimeout(() => setMounted(false), reduced ? 0 : 250);
+    return () => window.clearTimeout(exitTimer);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     setServiceId(initialService);
     setStep(1);
+    setStepDir('forward');
+    setNameError(false);
     setComfortNote(initialContextNote ?? '');
     const validDay = upcomingDays.find((d) => d.fullLabel === selectedDay && !d.isDisabled) ?? firstOpenDayObj;
     if (validDay && validDay.fullLabel !== selectedDay) {
@@ -128,14 +149,30 @@ export function BookingModal({
     }
   }, [open, step]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   const chosenServiceTitle =
     t.services.items.find((item) => item.id === serviceId)?.title ?? t.services.items[0].title;
 
+  const goToStep2 = () => {
+    setStepDir('forward');
+    setStep(2);
+  };
+
+  const goToStep1 = () => {
+    setStepDir('back');
+    setNameError(false);
+    setStep(1);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patientName.trim()) return;
+    if (!patientName.trim()) {
+      setNameError(true);
+      nameInputRef.current?.focus();
+      return;
+    }
+    setNameError(false);
 
     const noteLine = comfortNote.trim()
       ? lang === 'bm'
@@ -157,6 +194,7 @@ export function BookingModal({
 
   return (
     <div
+      data-state={visualState}
       className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--modal-backdrop)] p-0 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -185,22 +223,22 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] cursor-pointer"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] transition duration-200 hover:border-[var(--brand-text)] hover:text-[var(--brand-text)] active:scale-95 cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Step Progress Bar */}
+        {/* GPU-composited Step Progress Bar */}
         <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-lavender)]">
           <div
-            className="h-full rounded-full bg-[var(--indigo)] transition-all duration-300"
-            style={{ width: step === 1 ? '50%' : '100%' }}
+            className="modal-progress-fill h-full w-full rounded-full bg-[var(--indigo)]"
+            style={{ transform: `scaleX(${step === 1 ? 0.5 : 1})` }}
           />
         </div>
 
         {step === 1 ? (
-          <div className="mt-6 space-y-6">
+          <div key="step-1" className={`${stepDir === 'back' ? 'modal-step-back' : 'modal-step-forward'} mt-6 space-y-6`}>
             {/* Focus selector */}
             <div>
               <p className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
@@ -215,7 +253,7 @@ export function BookingModal({
                       type="button"
                       onClick={() => setServiceId(item.id)}
                       aria-pressed={active}
-                      className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition duration-200 cursor-pointer ${
+                      className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition duration-200 active:scale-[0.98] cursor-pointer ${
                         active
                           ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)]'
                           : 'border-[var(--hairline-strong)] bg-[var(--surface-lavender)] text-[var(--ink)] hover:border-[var(--brand-text)]'
@@ -252,7 +290,7 @@ export function BookingModal({
                       aria-pressed={active}
                       onClick={() => setSelectedDay(day.fullLabel)}
                       aria-label={subTag ? `${day.fullLabel} — ${subTag}` : day.fullLabel}
-                      className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition duration-200 ${
+                      className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition duration-200 active:scale-[0.97] ${
                         day.isDisabled
                           ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--canvas)] text-[var(--muted)]/65'
                           : active
@@ -289,7 +327,7 @@ export function BookingModal({
                       disabled={disabled}
                       aria-pressed={active}
                       onClick={() => setSelectedTime(slot.label)}
-                      className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition duration-200 ${
+                      className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-semibold transition duration-200 active:scale-[0.97] ${
                         disabled
                           ? 'cursor-not-allowed border-dashed border-[var(--hairline)] bg-[var(--canvas)] text-[var(--muted)]/50 line-through'
                           : active
@@ -308,14 +346,19 @@ export function BookingModal({
             </div>
 
             <div className="pt-2">
-              <button type="button" onClick={() => setStep(2)} className="btn-indigo w-full">
+              <button type="button" onClick={goToStep2} className="btn-indigo w-full">
                 <span>{t.modal.nextBtn}</span>
                 <ArrowRight size={16} className="arrow-right" />
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <form
+            key="step-2"
+            onSubmit={handleSubmit}
+            noValidate
+            className={`${stepDir === 'forward' ? 'modal-step-forward' : 'modal-step-back'} mt-6 space-y-5`}
+          >
             {/* Selected summary */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-lavender)] px-4 py-3 text-sm">
               <div className="space-y-0.5">
@@ -326,8 +369,8 @@ export function BookingModal({
               </div>
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] border border-[var(--hairline)] hover:border-[var(--brand-text)] cursor-pointer"
+                onClick={goToStep1}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] border border-[var(--hairline)] transition duration-200 hover:border-[var(--brand-text)] active:scale-95 cursor-pointer"
               >
                 <ArrowLeft size={13} />
                 {t.modal.backBtn}
@@ -343,11 +386,29 @@ export function BookingModal({
                 id="booking-name"
                 type="text"
                 required
+                aria-invalid={nameError || undefined}
+                aria-describedby={nameError ? 'booking-name-error' : undefined}
                 value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
+                onChange={(e) => {
+                  setPatientName(e.target.value);
+                  if (nameError && e.target.value.trim()) setNameError(false);
+                }}
                 placeholder={t.modal.namePlaceholder}
-                className="mt-2 w-full rounded-2xl border border-[var(--hairline-strong)] bg-[var(--canvas)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--subtle-text)] focus:border-[var(--brand-text)] focus:outline-none"
+                className={`mt-2 w-full rounded-2xl border bg-[var(--canvas)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--subtle-text)] transition-colors duration-200 focus:outline-none ${
+                  nameError
+                    ? 'border-[var(--status-closed-text)] focus:border-[var(--status-closed-text)]'
+                    : 'border-[var(--hairline-strong)] focus:border-[var(--brand-text)]'
+                }`}
               />
+              {nameError && (
+                <p
+                  id="booking-name-error"
+                  role="alert"
+                  className="quote-crossfade mt-1.5 text-xs font-medium text-[var(--status-closed-text)]"
+                >
+                  {lang === 'bm' ? 'Sila masukkan nama anda sebelum meneruskan.' : 'Please enter your name before continuing.'}
+                </p>
+              )}
             </div>
 
             <div>
