@@ -57,6 +57,21 @@
   --dock-shadow: 0 12px 24px -12px rgba(74, 61, 131, 0.16);
   --selection-bg: rgba(239, 168, 193, 0.35);
   --selection-fg: #4A3D83;
+  /* Interactive Dental Explorer (Porcelain-Ivory & Natural Gum Palette) */
+  --explorer-enamel-top: #FFFDF9;
+  --explorer-enamel-mid: #F6F2EA;
+  --explorer-enamel-bot: #E9E2D7;
+  --explorer-enamel-active-top: #FFFFFF;
+  --explorer-enamel-active-mid: #F7F4FC;
+  --explorer-enamel-active-bot: #E7E0F6;
+  --explorer-tooth-stroke: rgba(74, 61, 131, 0.28);
+  --explorer-cusp: rgba(122, 108, 152, 0.32);
+  --explorer-gum-deep: #DC9CB0;
+  --explorer-gum-mid: #E8B4C4;
+  --explorer-gum-margin: #F2CAD6;
+  --explorer-gum-stroke: rgba(158, 67, 98, 0.25);
+  --explorer-cavity-core: rgba(74, 61, 131, 0.22);
+  --explorer-cavity-edge: rgba(74, 61, 131, 0.06);
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
@@ -109,6 +124,21 @@ html[data-theme='dark'] {
   --dock-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.55);
   --selection-bg: rgba(181, 163, 228, 0.28);
   --selection-fg: #F4F1F8;
+  /* Interactive Dental Explorer (Soft Midnight Porcelain & Muted Rose Gum) */
+  --explorer-enamel-top: #EAE4DD;
+  --explorer-enamel-mid: #D8D0C8;
+  --explorer-enamel-bot: #BEB5AE;
+  --explorer-enamel-active-top: #FAF7F4;
+  --explorer-enamel-active-mid: #ECE6F6;
+  --explorer-enamel-active-bot: #D5CBEB;
+  --explorer-tooth-stroke: rgba(181, 163, 228, 0.35);
+  --explorer-cusp: rgba(74, 61, 131, 0.35);
+  --explorer-gum-deep: #7B4A60;
+  --explorer-gum-mid: #965F77;
+  --explorer-gum-margin: #B17992;
+  --explorer-gum-stroke: rgba(232, 168, 196, 0.3);
+  --explorer-cavity-core: rgba(11, 9, 16, 0.65);
+  --explorer-cavity-edge: rgba(23, 21, 31, 0.12);
 }
 
 *,
@@ -551,7 +581,23 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
   animation: contentCrossfade 380ms var(--ease-calm) both;
 }
 
-.panel-crossfade {
+  /* Non-blank smooth micro-fade for rapid interactive state switching */
+  @keyframes gentleSwap {
+    from {
+      opacity: 0.72;
+      transform: translate3d(0, 3px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .gentle-swap {
+    animation: gentleSwap 220ms var(--ease-interaction) both;
+  }
+
+  .panel-crossfade {
   animation: contentCrossfade 300ms var(--ease-calm) both;
 }
 
@@ -696,6 +742,7 @@ html.js-reveal [data-reveal].is-visible {
   .theme-icon-swap,
   .quote-crossfade,
   .panel-crossfade,
+  .gentle-swap,
   .smile-float {
     animation: none;
   }

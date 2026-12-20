@@ -85,7 +85,7 @@ export function FindYourCareSection({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => setSelectedId(opt.id)}
                   onKeyDown={(e) => onRadioKeyDown(e, idx)}
-                  className={`group flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200 active:scale-[0.99] cursor-pointer ${
+                  className={`group flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-[background-color,border-color,color,box-shadow] duration-150 ease-out active:scale-[0.99] cursor-pointer ${
                     isSelected
                       ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--indigo-fg)] shadow-[var(--cta-shadow)]'
                       : 'border-[var(--hairline-strong)] bg-[var(--surface-white)] text-[var(--ink)] hover:border-[var(--brand-text)] hover:bg-[var(--surface-lavender-soft)]'
@@ -176,7 +176,7 @@ export function FindYourCareSection({
             <div className="flex items-center justify-between gap-3">
               <span
                 key={`${lang}-badge-${active.id}`}
-                className="quote-crossfade inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)]"
+                className="gentle-swap inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-text)]"
               >
                 <Sparkles size={12} className="text-[var(--blush)]" aria-hidden="true" />
                 {active.visualBadge}
@@ -189,13 +189,13 @@ export function FindYourCareSection({
             {/* Original Editorial Dental Visual */}
             <SmileDiscoveryVisual concern={active.id} />
 
-            {/* Live Educational Panel */}
+            {/* Live Educational Panel (fixed min-height prevents layout shift across all 5 states) */}
             <div
               aria-live="polite"
               aria-atomic="true"
-              className="theme-surface rounded-2xl border border-[var(--hairline)] bg-[var(--surface-white)] p-5 sm:p-6 min-h-[245px]"
+              className="theme-surface rounded-2xl border border-[var(--hairline)] bg-[var(--surface-white)] p-5 sm:p-6 min-h-[340px] sm:min-h-[410px] flex flex-col justify-between"
             >
-              <div key={`${lang}-panel-${active.id}`} className="quote-crossfade">
+              <div key={`${lang}-panel-${active.id}`} className="gentle-swap">
                 <h3 className="font-serif-editorial text-2xl sm:text-[1.75rem] leading-snug text-[var(--ink)]">
                   {active.heading}
                 </h3>

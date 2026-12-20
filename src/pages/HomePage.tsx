@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BookingCtaBanner } from '../components/BookingCtaBanner';
+import { ExploreYourSmileSection } from '../components/ExploreYourSmileSection';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { FindYourCareSection } from '../components/FindYourCareSection';
 import { ResponsivePhoto } from '../components/ResponsivePhoto';
@@ -590,6 +591,23 @@ export function HomePage({
           })}
         </div>
       </section>
+
+      {/* ====================================================================
+          4b. Phase B — Interactive Dental Explorer ("Explore Your Smile.")
+         ==================================================================== */}
+      <ExploreYourSmileSection
+        lang={lang}
+        onNavigate={onNavigate}
+        onOpenBooking={onOpenBooking}
+        onExploreTreatment={(serviceId) => {
+          setOpenServiceId(serviceId);
+          const target = document.getElementById('treatments');
+          if (target) {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+          }
+        }}
+      />
 
       {/* ====================================================================
           5. Typewriter Testimonials Spotlight (Calm Boutique Card Stage)
