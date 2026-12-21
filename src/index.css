@@ -525,6 +525,10 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
   background-color: var(--surface-row-hover);
 }
 
+.journey-mobile-row[data-open="true"] {
+  background-color: transparent;
+}
+
 .service-plus-icon {
   transition: transform 260ms var(--ease-calm);
 }

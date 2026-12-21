@@ -265,7 +265,7 @@ export function PatientJourneySection({
                     {idx < activeIndex ? <Check size={14} /> : step.num}
                   </span>
 
-                  <div data-open={isOpen} className="service-row rounded-2xl">
+                  <div data-open={isOpen} className="service-row journey-mobile-row rounded-2xl">
                     <button
                       id={triggerId}
                       type="button"
@@ -302,6 +302,7 @@ export function PatientJourneySection({
                               alt={step.photoAlt}
                               sizes="(max-width: 767px) 84vw, 600px"
                               className={`h-full w-full object-cover ${step.photoObjectPosition ?? 'object-center'}`}
+                              priority={isOpen}
                             />
                           </div>
 
