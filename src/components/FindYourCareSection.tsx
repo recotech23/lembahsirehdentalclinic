@@ -160,15 +160,15 @@ export function FindYourCareSection({
           className="theme-surface mt-4 overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-5"
           style={{ boxShadow: 'var(--review-card-shadow)' }}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2.5">
             <span
               key={`${lang}-m-badge-${active.id}`}
-              className="gentle-swap inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3 py-1 text-[11px] font-semibold text-[var(--brand-text)]"
+              className="gentle-swap min-w-0 inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-white)] px-3 py-1 text-[11px] font-semibold text-[var(--brand-text)]"
             >
               <Sparkles size={11} className="flex-none text-[var(--blush)]" aria-hidden="true" />
               <span className="truncate">{active.visualBadge}</span>
             </span>
-            <span className="flex-none text-xs font-bold tracking-[0.14em] text-[var(--muted)]">
+            <span className="flex-none whitespace-nowrap text-xs font-bold tracking-[0.12em] text-[var(--muted)]">
               {active.num} / 05
             </span>
           </div>
