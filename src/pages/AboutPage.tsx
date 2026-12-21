@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Info } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Info } from 'lucide-react';
 import { BookingCtaBanner } from '../components/BookingCtaBanner';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DentistProfileCard } from '../components/DentistProfileCard';
@@ -155,8 +155,20 @@ export function AboutPage({
           Section 03 — Meet Our Dentists
          ==================================================================== */}
       <section id="dentists" className="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
-        <div data-reveal>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4" data-reveal>
           <SectionHeader eyebrow={c.dentists.eyebrow} heading={c.dentists.heading} lead={c.dentists.lead} />
+          <a
+            href={buildPath('dentist', lang)}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate(buildPath('dentist', lang));
+            }}
+            className="btn-outline self-start sm:self-auto flex-none !min-h-[44px] !text-xs sm:!text-sm"
+          >
+            <span>{lang === 'bm' ? 'Lihat Profil Dr. Yinnie Goh' : 'Meet Dr. Yinnie Goh'}</span>
+            <ArrowRight size={15} className="arrow-right" />
+          </a>
         </div>
 
         {/* Transparent Verification Banner */}

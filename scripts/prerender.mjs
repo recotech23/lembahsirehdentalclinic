@@ -163,6 +163,48 @@ function buildHeadTags(lang, route, data) {
         },
       ],
     });
+  } else if (route === 'dentist') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${siteUrl}/our-dentist/dr-yinnie-goh#person`,
+        name: 'Dr. Yinnie Goh',
+        jobTitle: lang === 'bm' ? 'Doktor Pergigian' : 'Dental Surgeon',
+        url: canonicalUrl,
+        sameAs: ['https://www.instagram.com/dryinnie.g/'],
+        worksFor: { '@id': `${siteUrl}/#dentist` },
+      },
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Tentang Kami' : 'About Us',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/about' : '/about'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Dr. Yinnie Goh',
+          item: canonicalUrl,
+        },
+      ],
+    });
   }
 
   if (faq && faq.length > 0) {
@@ -265,6 +307,22 @@ const ROUTES = [
     bmPath: '/bm/treatments/braces',
     priority: '0.9',
   },
+  {
+    lang: 'en',
+    route: 'dentist',
+    outs: ['our-dentist/dr-yinnie-goh/index.html', 'our-dentist/dr-yinnie-goh.html'],
+    enPath: '/our-dentist/dr-yinnie-goh',
+    bmPath: '/bm/our-dentist/dr-yinnie-goh',
+    priority: '0.85',
+  },
+  {
+    lang: 'bm',
+    route: 'dentist',
+    outs: ['bm/our-dentist/dr-yinnie-goh/index.html', 'bm/our-dentist/dr-yinnie-goh.html'],
+    enPath: '/our-dentist/dr-yinnie-goh',
+    bmPath: '/bm/our-dentist/dr-yinnie-goh',
+    priority: '0.85',
+  },
 ];
 
 const summary = [];
@@ -313,6 +371,7 @@ const llmsTxt = `# Lembah Sireh Dental Clinic Kota Bharu (Klinik Gigi Lembah Sir
 ## Phase 1 Website Routes (EN & BM)
 - [Home (EN)](${siteUrl}/) | [Utama (BM)](${siteUrl}/bm/)
 - [About Us (EN)](${siteUrl}/about) | [Tentang Kami (BM)](${siteUrl}/bm/about)
+- [Dr. Yinnie Goh — Our Dentist (EN)](${siteUrl}/our-dentist/dr-yinnie-goh) | [Dr. Yinnie Goh — Doktor Kami (BM)](${siteUrl}/bm/our-dentist/dr-yinnie-goh)
 - [Braces & Orthodontics (EN)](${siteUrl}/treatments/braces) | [Braces / Pendakap Gigi (BM)](${siteUrl}/bm/treatments/braces)
 
 ## Clinic Details

@@ -103,7 +103,7 @@ export function SiteHeader({
       id: 'about',
       label: t.nav.about,
       href: aboutHref,
-      isActive: route === 'about',
+      isActive: route === 'about' || route === 'dentist',
       isCurrentPage: route === 'about',
     },
     {

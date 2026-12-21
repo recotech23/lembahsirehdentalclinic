@@ -95,6 +95,15 @@ export function SiteFooter({
               </li>
               <li>
                 <a
+                  href={buildPath('dentist', lang)}
+                  onClick={(e) => handleLinkClick(e, buildPath('dentist', lang))}
+                  className="hover:underline"
+                >
+                  {lang === 'bm' ? 'Dr. Yinnie Goh (Doktor Kami)' : 'Dr. Yinnie Goh (Our Dentist)'}
+                </a>
+              </li>
+              <li>
+                <a
                   href={buildPath('braces', lang)}
                   onClick={(e) => handleLinkClick(e, buildPath('braces', lang))}
                   className="hover:underline"

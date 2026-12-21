@@ -7,10 +7,12 @@ import { COPY } from './data/homeCopy';
 import { getRouteSeoMeta } from './data/seo';
 import { BRACES_TREATMENT } from './data/treatments/braces';
 import { ABOUT_COPY } from './data/aboutData';
+import { DENTIST_COPY } from './data/dentistProfile';
 import { CLINIC, DEFAULT_SSR_DAY_INFO, getMalaysiaDayInfo } from './lib/clinic';
 import { buildPath, getEquivalentLangPath, parseRoute } from './lib/routing';
 import { AboutPage } from './pages/AboutPage';
 import { BracesPage } from './pages/BracesPage';
+import { DentistProfilePage } from './pages/DentistProfilePage';
 import { HomePage } from './pages/HomePage';
 import type { BookingRequestOptions, DayInfo, Lang, RouteId, ServiceId, Theme } from './types/site';
 
@@ -282,6 +284,12 @@ export default function App({
         contextNote: ABOUT_COPY[lang].cta.bookingContextNote,
       };
     }
+    if (route === 'dentist') {
+      return {
+        service: 'checkup',
+        contextNote: DENTIST_COPY[lang].profile.bookingContextNote,
+      };
+    }
     return { service: 'scaling' };
   }, [route, lang]);
 
@@ -341,6 +349,9 @@ export default function App({
             onNavigateToService={navigateToHomeService}
             onOpenBooking={openBooking}
           />
+        )}
+        {route === 'dentist' && (
+          <DentistProfilePage lang={lang} onNavigate={navigate} onOpenBooking={openBooking} />
         )}
       </main>
 

@@ -78,6 +78,25 @@ export function TreatmentDetailTemplate({
             </div>
 
             <p className="mt-5 text-xs leading-relaxed text-[var(--subtle-text)]">{data.hero.reassuranceNote}</p>
+
+            <div className="mt-4">
+              <a
+                href={buildPath('dentist', lang)}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate(buildPath('dentist', lang));
+                }}
+                className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-text)] hover:underline"
+              >
+                <span>
+                  {lang === 'bm'
+                    ? 'Kenali doktor anda: Dr. Yinnie Goh'
+                    : 'Meet your dentist: Dr. Yinnie Goh'}
+                </span>
+                <ArrowRight size={13} className="arrow-right" />
+              </a>
+            </div>
           </div>
 
           <div className="lg:col-span-6">

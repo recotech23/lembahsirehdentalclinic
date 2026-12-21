@@ -88,6 +88,38 @@ export function getRouteSeoMeta(route: RouteId, lang: Lang): RouteSeoMeta {
         };
   }
 
+  if (route === 'dentist') {
+    return lang === 'bm'
+      ? {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Dr. Yinnie Goh | Doktor Pergigian — Klinik Gigi Lembah Sireh Kota Bharu',
+          description:
+            'Kenali Dr. Yinnie Goh di Klinik Gigi Lembah Sireh, KB Waterfront Kota Bharu — falsafah penjagaan pesakit yang tenang, latar belakang klinikal, dan tempahan temujanji WhatsApp.',
+          ogDescription:
+            'Profil doktor pergigian Dr. Yinnie Goh di Klinik Gigi Lembah Sireh Kota Bharu: komunikasi jelas, rawatan lembut, dan penjagaan mengikut keselesaan anda.',
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Dr. Yinnie Goh — Klinik Gigi Lembah Sireh Kota Bharu',
+          enPath,
+          bmPath,
+        }
+      : {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Dr. Yinnie Goh | Our Dentist — Lembah Sireh Dental Clinic Kota Bharu',
+          description:
+            'Meet Dr. Yinnie Goh at Lembah Sireh Dental Clinic, KB Waterfront Kota Bharu — patient-centered dental care philosophy, clinical background, and WhatsApp appointment booking.',
+          ogDescription:
+            'Clinician profile of Dr. Yinnie Goh at Lembah Sireh Dental Clinic Kota Bharu: gentle communication, unhurried dental care, and clear explanations.',
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Dr. Yinnie Goh — Lembah Sireh Dental Clinic Kota Bharu',
+          enPath,
+          bmPath,
+        };
+  }
+
   return {
     htmlLang: baseLang.htmlLang,
     ogLocale: baseLang.ogLocale,

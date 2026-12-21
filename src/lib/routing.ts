@@ -24,6 +24,10 @@ export const ROUTE_PATHS: Record<RouteId, Record<Lang, string>> = {
     en: '/treatments/braces',
     bm: '/bm/treatments/braces',
   },
+  dentist: {
+    en: '/our-dentist/dr-yinnie-goh',
+    bm: '/bm/our-dentist/dr-yinnie-goh',
+  },
 };
 
 export function normalizePathname(pathname: string): string {
@@ -45,6 +49,9 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (norm === '/bm/treatments/braces' || norm === '/bm/braces') {
     return { lang: 'bm', route: 'braces' };
   }
+  if (norm === '/bm/our-dentist/dr-yinnie-goh' || norm === '/bm/our-dentist') {
+    return { lang: 'bm', route: 'dentist' };
+  }
   if (norm.startsWith('/bm/')) {
     return { lang: 'bm', route: 'home' };
   }
@@ -53,6 +60,9 @@ export function parseRoute(pathname: string): ParsedRoute {
   }
   if (norm === '/treatments/braces' || norm === '/braces') {
     return { lang: 'en', route: 'braces' };
+  }
+  if (norm === '/our-dentist/dr-yinnie-goh' || norm === '/our-dentist') {
+    return { lang: 'en', route: 'dentist' };
   }
   return { lang: 'en', route: 'home' };
 }
