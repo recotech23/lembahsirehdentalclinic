@@ -17,6 +17,7 @@ import { BookingCtaBanner } from '../components/BookingCtaBanner';
 import { ExploreYourSmileSection } from '../components/ExploreYourSmileSection';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { FindYourCareSection } from '../components/FindYourCareSection';
+import { PatientJourneySection } from '../components/PatientJourneySection';
 import { ResponsivePhoto } from '../components/ResponsivePhoto';
 import { COPY } from '../data/homeCopy';
 import { CLINIC, PHOTOS } from '../lib/clinic';
@@ -651,6 +652,11 @@ export function HomePage({
           </div>
         </div>
       </section>
+
+      {/* ====================================================================
+          5b. Phase C — Interactive Patient Journey ("Feel Comfortable at Every Step.")
+         ==================================================================== */}
+      <PatientJourneySection lang={lang} onOpenBooking={onOpenBooking} />
 
       {/* ====================================================================
           6. Interactive Care & Payment Toggle (Single Visit vs. Ongoing Plans)

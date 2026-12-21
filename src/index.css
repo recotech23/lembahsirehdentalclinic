@@ -615,6 +615,12 @@ html[data-theme='dark'] .site-header[data-scrolled='true'] {
   animation: gentleFloat 6s ease-in-out infinite;
 }
 
+/* Phase C horizontal timeline progress rail */
+.journey-progress-rail {
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-calm);
+}
+
 /* Sliding Active-Tab Pill Indicator */
 .care-tab-indicator {
   position: absolute;
@@ -747,7 +753,8 @@ html.js-reveal [data-reveal].is-visible {
     animation: none;
   }
 
-  .care-tab-indicator {
+  .care-tab-indicator,
+  .journey-progress-rail {
     transition: none;
   }
 
