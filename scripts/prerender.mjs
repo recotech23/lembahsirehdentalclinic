@@ -163,6 +163,90 @@ function buildHeadTags(lang, route, data) {
         },
       ],
     });
+  } else if (route === 'treatments') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      mainEntity: { '@id': `${siteUrl}/#dentist` },
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Rawatan' : 'Treatments',
+          item: canonicalUrl,
+        },
+      ],
+    });
+  } else if (route === 'guide') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      mainEntity: { '@id': `${siteUrl}/#dentist` },
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Panduan Pesakit' : 'Patient Guide',
+          item: canonicalUrl,
+        },
+      ],
+    });
+  } else if (route === 'contact') {
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: seo.title,
+      description: seo.description,
+      url: canonicalUrl,
+      inLanguage: seo.htmlLang,
+      mainEntity: { '@id': `${siteUrl}/#dentist` },
+    });
+    jsonLdScripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'bm' ? 'Utama' : 'Home',
+          item: `${siteUrl}${lang === 'bm' ? '/bm/' : '/'}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'bm' ? 'Hubungi' : 'Contact',
+          item: canonicalUrl,
+        },
+      ],
+    });
   } else if (route === 'dentist') {
     jsonLdScripts.push({
       '@context': 'https://schema.org',
@@ -293,6 +377,22 @@ const ROUTES = [
   },
   {
     lang: 'en',
+    route: 'treatments',
+    outs: ['treatments/index.html', 'treatments.html'],
+    enPath: '/treatments',
+    bmPath: '/bm/treatments',
+    priority: '0.9',
+  },
+  {
+    lang: 'bm',
+    route: 'treatments',
+    outs: ['bm/treatments/index.html', 'bm/treatments.html'],
+    enPath: '/treatments',
+    bmPath: '/bm/treatments',
+    priority: '0.9',
+  },
+  {
+    lang: 'en',
     route: 'braces',
     outs: ['treatments/braces/index.html', 'treatments/braces.html'],
     enPath: '/treatments/braces',
@@ -309,6 +409,22 @@ const ROUTES = [
   },
   {
     lang: 'en',
+    route: 'guide',
+    outs: ['patient-guide/index.html', 'patient-guide.html'],
+    enPath: '/patient-guide',
+    bmPath: '/bm/patient-guide',
+    priority: '0.85',
+  },
+  {
+    lang: 'bm',
+    route: 'guide',
+    outs: ['bm/patient-guide/index.html', 'bm/patient-guide.html'],
+    enPath: '/patient-guide',
+    bmPath: '/bm/patient-guide',
+    priority: '0.85',
+  },
+  {
+    lang: 'en',
     route: 'dentist',
     outs: ['our-dentist/dr-yinnie-goh/index.html', 'our-dentist/dr-yinnie-goh.html'],
     enPath: '/our-dentist/dr-yinnie-goh',
@@ -322,6 +438,22 @@ const ROUTES = [
     enPath: '/our-dentist/dr-yinnie-goh',
     bmPath: '/bm/our-dentist/dr-yinnie-goh',
     priority: '0.85',
+  },
+  {
+    lang: 'en',
+    route: 'contact',
+    outs: ['contact/index.html', 'contact.html'],
+    enPath: '/contact',
+    bmPath: '/bm/contact',
+    priority: '0.8',
+  },
+  {
+    lang: 'bm',
+    route: 'contact',
+    outs: ['bm/contact/index.html', 'bm/contact.html'],
+    enPath: '/contact',
+    bmPath: '/bm/contact',
+    priority: '0.8',
   },
 ];
 
@@ -368,11 +500,14 @@ const llmsTxt = `# Lembah Sireh Dental Clinic Kota Bharu (Klinik Gigi Lembah Sir
 
 > Gentle, clearly explained dental care at KB Waterfront, Kota Bharu, Kelantan — opposite Lotus's Kota Bharu, open Mon & Wed–Sun (9:30 AM – 6:00 PM; closed Tuesdays).
 
-## Phase 1 Website Routes (EN & BM)
+## Website Routes (EN & BM)
 - [Home (EN)](${siteUrl}/) | [Utama (BM)](${siteUrl}/bm/)
-- [About Us (EN)](${siteUrl}/about) | [Tentang Kami (BM)](${siteUrl}/bm/about)
-- [Dr. Yinnie Goh — Our Dentist (EN)](${siteUrl}/our-dentist/dr-yinnie-goh) | [Dr. Yinnie Goh — Doktor Kami (BM)](${siteUrl}/bm/our-dentist/dr-yinnie-goh)
+- [Treatments (EN)](${siteUrl}/treatments) | [Rawatan (BM)](${siteUrl}/bm/treatments)
 - [Braces & Orthodontics (EN)](${siteUrl}/treatments/braces) | [Braces / Pendakap Gigi (BM)](${siteUrl}/bm/treatments/braces)
+- [Patient Guide & FAQ (EN)](${siteUrl}/patient-guide) | [Panduan Pesakit & Soalan Lazim (BM)](${siteUrl}/bm/patient-guide)
+- [Dr. Yinnie Goh — Our Dentist (EN)](${siteUrl}/our-dentist/dr-yinnie-goh) | [Dr. Yinnie Goh — Doktor Kami (BM)](${siteUrl}/bm/our-dentist/dr-yinnie-goh)
+- [About Us (EN)](${siteUrl}/about) | [Tentang Kami (BM)](${siteUrl}/bm/about)
+- [Contact & Location (EN)](${siteUrl}/contact) | [Hubungi & Lokasi (BM)](${siteUrl}/bm/contact)
 
 ## Clinic Details
 - **Address:** No 29-J (PT374), Tingkat 1, KB Waterfront, Kg. Sireh, Lorong Bawah Lembah, 15050 Kota Bharu, Kelantan, Malaysia

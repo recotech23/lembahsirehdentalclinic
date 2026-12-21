@@ -12,8 +12,11 @@ import { CLINIC, DEFAULT_SSR_DAY_INFO, getMalaysiaDayInfo } from './lib/clinic';
 import { buildPath, getEquivalentLangPath, parseRoute } from './lib/routing';
 import { AboutPage } from './pages/AboutPage';
 import { BracesPage } from './pages/BracesPage';
+import { ContactPage } from './pages/ContactPage';
 import { DentistProfilePage } from './pages/DentistProfilePage';
 import { HomePage } from './pages/HomePage';
+import { PatientGuidePage } from './pages/PatientGuidePage';
+import { TreatmentsPage } from './pages/TreatmentsPage';
 import type { BookingRequestOptions, DayInfo, Lang, RouteId, ServiceId, Theme } from './types/site';
 
 export { CLINIC, COPY };
@@ -247,10 +250,10 @@ export default function App({
     [route, lang, scrollToHash]
   );
 
-  const navigateToHomeService = useCallback(
+  const navigateToService = useCallback(
     (serviceId: ServiceId) => {
       setFocusedHomeService(serviceId);
-      navigate(buildPath('home', lang, 'treatments'));
+      navigate(buildPath('treatments', lang, 'treatments'));
     },
     [lang, navigate]
   );
@@ -304,13 +307,6 @@ export default function App({
     [getDefaultBookingOptions]
   );
 
-  const stickyLabel =
-    route === 'braces'
-      ? BRACES_TREATMENT[lang].hero.primaryCta
-      : route === 'about'
-      ? ABOUT_COPY[lang].hero.primaryCta
-      : t.nav.book;
-
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       <a href="#top" className="skip-link">
@@ -334,24 +330,38 @@ export default function App({
           <HomePage
             lang={lang}
             dayInfo={dayInfo}
-            focusedServiceId={focusedHomeService}
             onNavigate={navigate}
+            onNavigateToService={navigateToService}
             onOpenBooking={openBooking}
           />
         )}
         {route === 'about' && (
           <AboutPage lang={lang} onNavigate={navigate} onOpenBooking={openBooking} />
         )}
+        {route === 'treatments' && (
+          <TreatmentsPage
+            lang={lang}
+            focusedServiceId={focusedHomeService}
+            onNavigate={navigate}
+            onOpenBooking={openBooking}
+          />
+        )}
         {route === 'braces' && (
           <BracesPage
             lang={lang}
             onNavigate={navigate}
-            onNavigateToService={navigateToHomeService}
+            onNavigateToService={navigateToService}
             onOpenBooking={openBooking}
           />
         )}
+        {route === 'guide' && (
+          <PatientGuidePage lang={lang} onNavigate={navigate} onOpenBooking={openBooking} />
+        )}
         {route === 'dentist' && (
           <DentistProfilePage lang={lang} onNavigate={navigate} onOpenBooking={openBooking} />
+        )}
+        {route === 'contact' && (
+          <ContactPage lang={lang} dayInfo={dayInfo} onNavigate={navigate} onOpenBooking={openBooking} />
         )}
       </main>
 
@@ -361,7 +371,7 @@ export default function App({
         lang={lang}
         route={route}
         visible={!mobileMenuOpen && !modalOpen}
-        ctaLabel={stickyLabel}
+        onNavigate={navigate}
         onBookClick={() => openBooking()}
       />
 

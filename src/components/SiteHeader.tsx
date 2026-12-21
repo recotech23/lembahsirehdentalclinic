@@ -6,11 +6,12 @@ import { buildPath } from '../lib/routing';
 import type { Lang, RouteId, Theme } from '../types/site';
 
 interface NavLinkItem {
-  id: 'home' | 'about' | 'treatments' | 'faq' | 'contact';
+  id: 'home' | 'treatments' | 'guide' | 'dentist' | 'contact' | 'about';
   label: string;
   href: string;
   isActive: boolean;
   isCurrentPage: boolean;
+  mobileOnly?: boolean;
 }
 
 export function SiteHeader({
@@ -35,8 +36,8 @@ export function SiteHeader({
   onBookClick: () => void;
 }) {
   const t = COPY[lang];
+  const isBm = lang === 'bm';
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<'home' | 'treatments' | 'faq' | 'contact'>('home');
 
   useEffect(() => {
     const onScroll = () => {
@@ -48,35 +49,6 @@ export function SiteHeader({
   }, []);
 
   useEffect(() => {
-    if (route !== 'home') return;
-    const sectionIds: Array<{ id: string; navId: 'treatments' | 'faq' | 'contact' }> = [
-      { id: 'treatments', navId: 'treatments' },
-      { id: 'faq', navId: 'faq' },
-      { id: 'visit', navId: 'contact' },
-    ];
-
-    const computeActive = () => {
-      const marker = window.scrollY + 180;
-      let current: 'home' | 'treatments' | 'faq' | 'contact' = 'home';
-      for (const s of sectionIds) {
-        const el = document.getElementById(s.id);
-        if (el && el.offsetTop <= marker) {
-          current = s.navId;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    computeActive();
-    window.addEventListener('scroll', computeActive, { passive: true });
-    window.addEventListener('resize', computeActive, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', computeActive);
-      window.removeEventListener('resize', computeActive);
-    };
-  }, [route, lang]);
-
-  useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
@@ -86,48 +58,60 @@ export function SiteHeader({
   }, [mobileMenuOpen, setMobileMenuOpen]);
 
   const homeHref = buildPath('home', lang);
+  const treatmentsHref = buildPath('treatments', lang);
+  const guideHref = buildPath('guide', lang);
+  const dentistHref = buildPath('dentist', lang);
+  const contactHref = buildPath('contact', lang);
   const aboutHref = buildPath('about', lang);
-  const treatmentsHref = buildPath('home', lang, 'treatments');
-  const faqHref = buildPath('home', lang, 'faq');
-  const contactHref = buildPath('home', lang, 'visit');
 
   const navItems: NavLinkItem[] = [
     {
       id: 'home',
       label: t.nav.home,
       href: homeHref,
-      isActive: route === 'home' && activeSection === 'home',
+      isActive: route === 'home',
       isCurrentPage: route === 'home',
-    },
-    {
-      id: 'about',
-      label: t.nav.about,
-      href: aboutHref,
-      isActive: route === 'about' || route === 'dentist',
-      isCurrentPage: route === 'about',
     },
     {
       id: 'treatments',
       label: t.nav.treatments,
       href: treatmentsHref,
-      isActive: route === 'braces' || (route === 'home' && activeSection === 'treatments'),
-      isCurrentPage: false,
+      isActive: route === 'treatments' || route === 'braces',
+      isCurrentPage: route === 'treatments',
     },
     {
-      id: 'faq',
-      label: t.nav.faq,
-      href: faqHref,
-      isActive: route === 'home' && activeSection === 'faq',
-      isCurrentPage: false,
+      id: 'guide',
+      label: isBm ? 'Panduan Pesakit' : 'Patient Guide',
+      href: guideHref,
+      isActive: route === 'guide',
+      isCurrentPage: route === 'guide',
+    },
+    {
+      id: 'dentist',
+      label: isBm ? 'Doktor Kami' : 'Our Dentist',
+      href: dentistHref,
+      isActive: route === 'dentist',
+      isCurrentPage: route === 'dentist',
     },
     {
       id: 'contact',
       label: t.nav.contact,
       href: contactHref,
-      isActive: route === 'home' && activeSection === 'contact',
-      isCurrentPage: false,
+      isActive: route === 'contact',
+      isCurrentPage: route === 'contact',
+    },
+    {
+      id: 'about',
+      label: t.nav.about,
+      href: aboutHref,
+      isActive: route === 'about',
+      isCurrentPage: route === 'about',
+      mobileOnly: true,
     },
   ];
+
+  const desktopNavItems = navItems.filter((item) => !item.mobileOnly);
+  const bookLabel = isBm ? 'Tempah Lawatan' : 'Book a Visit';
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -169,15 +153,15 @@ export function SiteHeader({
           />
         </a>
 
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7 text-sm font-medium">
-          {navItems.map((item) => (
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium">
+          {desktopNavItems.map((item) => (
             <a
               key={item.id}
               href={item.href}
               aria-current={item.isCurrentPage ? 'page' : undefined}
               data-active={item.isActive ? 'true' : 'false'}
               onClick={(e) => handleLinkClick(e, item.href)}
-              className={`nav-link relative py-1 transition-colors duration-200 ${
+              className={`nav-link relative py-1 whitespace-nowrap transition-colors duration-200 ${
                 item.isActive
                   ? 'font-semibold text-[var(--brand-text)]'
                   : 'text-[var(--muted)] hover:text-[var(--brand-text)]'
@@ -240,7 +224,7 @@ export function SiteHeader({
             onClick={onBookClick}
             className="btn-indigo hidden sm:inline-flex !min-h-[42px] !px-5 !py-2 !text-xs whitespace-nowrap"
           >
-            <span>{t.nav.book}</span>
+            <span>{bookLabel}</span>
             <ArrowUpRight size={15} className="arrow-diag" />
           </button>
 
@@ -257,7 +241,7 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Mobile Nav Dropdown + Click-Outside Scrim (CSS animated) */}
+      {/* Mobile Nav Dropdown + Click-Outside Scrim */}
       <div
         data-open={mobileMenuOpen ? 'true' : 'false'}
         className="mobile-nav-scrim absolute inset-x-0 top-[77px] h-[calc(100dvh-77px)] z-30 bg-[var(--modal-backdrop)] lg:hidden"
@@ -288,7 +272,7 @@ export function SiteHeader({
           ))}
         </nav>
         <button type="button" onClick={onBookClick} className="btn-indigo mt-4 w-full">
-          <span>{t.nav.book}</span>
+          <span>{bookLabel}</span>
           <ArrowUpRight size={16} className="arrow-diag" />
         </button>
       </div>

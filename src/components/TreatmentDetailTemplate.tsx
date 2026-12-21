@@ -42,7 +42,7 @@ export function TreatmentDetailTemplate({
         <Breadcrumbs
           items={[
             { label: data.breadcrumbHomeLabel, href: buildPath('home', lang) },
-            { label: data.breadcrumbTreatmentsLabel, href: buildPath('home', lang, 'treatments') },
+            { label: data.breadcrumbTreatmentsLabel, href: buildPath('treatments', lang) },
             { label: data.breadcrumbCurrentLabel },
           ]}
           onNavigate={onNavigate}

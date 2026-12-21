@@ -120,6 +120,104 @@ export function getRouteSeoMeta(route: RouteId, lang: Lang): RouteSeoMeta {
         };
   }
 
+  if (route === 'treatments') {
+    return lang === 'bm'
+      ? {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Rawatan Pergigian Kota Bharu | Klinik Gigi Lembah Sireh',
+          description:
+            'Terokai rawatan pergigian lembut di Klinik Gigi Lembah Sireh, KB Waterfront Kota Bharu — cuci gigi, braces, gigi bongsu, tampalan & Peneroka Pergigian Interaktif.',
+          ogDescription:
+            'Pilihan rawatan pergigian, Peneroka Lengkung Gigi Interaktif, serta pelan bayaran telus di KB Waterfront, Kota Bharu.',
+          ogImagePath: '/images/real/GBP_dental_treatment_chair_room.jpg',
+          ogImageAlt: 'Bilik rawatan pergigian moden di Klinik Gigi Lembah Sireh Kota Bharu',
+          enPath,
+          bmPath,
+        }
+      : {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Dental Treatments Kota Bharu | Lembah Sireh Dental Clinic',
+          description:
+            'Explore gentle dental treatments at Lembah Sireh Dental Clinic, KB Waterfront Kota Bharu — scaling & polishing, braces, wisdom tooth care, fillings & Interactive Dental Explorer.',
+          ogDescription:
+            'Signature dental treatments, Interactive Dental Explorer, and transparent single-visit or smile-plan options in Kota Bharu.',
+          ogImagePath: '/images/real/GBP_dental_treatment_chair_room.jpg',
+          ogImageAlt: 'Sunlit modern dental treatment room at Lembah Sireh Dental Clinic Kota Bharu',
+          enPath,
+          bmPath,
+        };
+  }
+
+  if (route === 'guide') {
+    return lang === 'bm'
+      ? {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Panduan Pesakit & Soalan Lazim | Klinik Gigi Lembah Sireh Kota Bharu',
+          description:
+            'Langkah demi langkah lawatan pergigian, persediaan lawatan pertama untuk pesakit gementar, dan soalan lazim Klinik Gigi Lembah Sireh di KB Waterfront, Kota Bharu.',
+          ogDescription:
+            'Perjalanan pesakit 5 langkah, panduan keselesaan lawatan pertama, dan soalan lazim klinik gigi di Kota Bharu.',
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Ruang menunggu tenang di Klinik Gigi Lembah Sireh Kota Bharu',
+          enPath,
+          bmPath,
+          faq: COPY.bm.faq.items,
+        }
+      : {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Patient Guide & FAQ | Lembah Sireh Dental Clinic Kota Bharu',
+          description:
+            'Step-by-step patient journey, first-visit preparation for anxious patients, and frequently asked questions at Lembah Sireh Dental Clinic, KB Waterfront Kota Bharu.',
+          ogDescription:
+            'Interactive 5-step patient journey, calm first-visit checklist, and practical dental clinic FAQs in Kota Bharu.',
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Welcoming reception lounge at Lembah Sireh Dental Clinic Kota Bharu',
+          enPath,
+          bmPath,
+          faq: COPY.en.faq.items,
+        };
+  }
+
+  if (route === 'contact') {
+    return lang === 'bm'
+      ? {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Hubungi Kami & Lokasi | Klinik Gigi Lembah Sireh Kota Bharu',
+          description:
+            "Alamat rasmi, peta Google, waktu operasi (Buka Isnin & Rabu–Ahad, tutup Selasa), telefon dan WhatsApp Klinik Gigi Lembah Sireh di KB Waterfront, Kota Bharu.",
+          ogDescription:
+            "Kunjungi Klinik Gigi Lembah Sireh di Tingkat 1 KB Waterfront (berhadapan Lotus's Kota Bharu) atau hantar pertanyaan slot WhatsApp.",
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Lokasi Klinik Gigi Lembah Sireh di KB Waterfront Kota Bharu',
+          enPath,
+          bmPath,
+        }
+      : {
+          htmlLang: baseLang.htmlLang,
+          ogLocale: baseLang.ogLocale,
+          ogLocaleAlt: baseLang.ogLocaleAlt,
+          title: 'Contact & Location | Lembah Sireh Dental Clinic Kota Bharu',
+          description:
+            "Address, Google Maps directions, opening hours (Mon & Wed–Sun, closed Tuesdays), phone, and WhatsApp booking for Lembah Sireh Dental Clinic at KB Waterfront, Kota Bharu.",
+          ogDescription:
+            "Find Lembah Sireh Dental Clinic on Tingkat 1, KB Waterfront opposite Lotus's Kota Bharu, or request an appointment via WhatsApp.",
+          ogImagePath: '/images/real/GBP_waiting_lounge_logo_wall.jpg',
+          ogImageAlt: 'Lembah Sireh Dental Clinic at KB Waterfront, Kota Bharu',
+          enPath,
+          bmPath,
+        };
+  }
+
   return {
     htmlLang: baseLang.htmlLang,
     ogLocale: baseLang.ogLocale,
@@ -131,6 +229,5 @@ export function getRouteSeoMeta(route: RouteId, lang: Lang): RouteSeoMeta {
     ogImageAlt: 'Sunlit modern dental treatment room inside Lembah Sireh Dental Clinic Kota Bharu',
     enPath,
     bmPath,
-    faq: COPY[lang].faq.items,
   };
 }

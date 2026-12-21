@@ -86,11 +86,47 @@ export function SiteFooter({
               </li>
               <li>
                 <a
+                  href={buildPath('treatments', lang)}
+                  onClick={(e) => handleLinkClick(e, buildPath('treatments', lang))}
+                  className="hover:underline"
+                >
+                  {t.nav.treatments}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={buildPath('braces', lang)}
+                  onClick={(e) => handleLinkClick(e, buildPath('braces', lang))}
+                  className="hover:underline"
+                >
+                  {t.nav.bracesDetailLink}
+                </a>
+              </li>
+              <li>
+                <a
                   href={buildPath('about', lang)}
                   onClick={(e) => handleLinkClick(e, buildPath('about', lang))}
                   className="hover:underline"
                 >
                   {t.nav.about}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Patient Resources */}
+          <div className="md:col-span-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              {lang === 'bm' ? 'Maklumat Klinik' : 'Clinic & Care'}
+            </p>
+            <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[var(--brand-text)]">
+              <li>
+                <a
+                  href={buildPath('guide', lang)}
+                  onClick={(e) => handleLinkClick(e, buildPath('guide', lang))}
+                  className="hover:underline"
+                >
+                  {lang === 'bm' ? 'Panduan Pesakit & Soalan Lazim' : 'Patient Guide & FAQ'}
                 </a>
               </li>
               <li>
@@ -104,44 +140,8 @@ export function SiteFooter({
               </li>
               <li>
                 <a
-                  href={buildPath('braces', lang)}
-                  onClick={(e) => handleLinkClick(e, buildPath('braces', lang))}
-                  className="hover:underline"
-                >
-                  {t.nav.bracesDetailLink}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* On Homepage */}
-          <div className="md:col-span-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-              {t.nav.footerExploreHeading}
-            </p>
-            <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[var(--brand-text)]">
-              <li>
-                <a
-                  href={buildPath('home', lang, 'treatments')}
-                  onClick={(e) => handleLinkClick(e, buildPath('home', lang, 'treatments'))}
-                  className="hover:underline"
-                >
-                  {t.nav.treatments}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={buildPath('home', lang, 'faq')}
-                  onClick={(e) => handleLinkClick(e, buildPath('home', lang, 'faq'))}
-                  className="hover:underline"
-                >
-                  {t.nav.faq}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={buildPath('home', lang, 'visit')}
-                  onClick={(e) => handleLinkClick(e, buildPath('home', lang, 'visit'))}
+                  href={buildPath('contact', lang)}
+                  onClick={(e) => handleLinkClick(e, buildPath('contact', lang))}
                   className="hover:underline"
                 >
                   {t.nav.contact}

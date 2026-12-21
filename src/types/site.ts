@@ -1,6 +1,6 @@
 export type Lang = 'en' | 'bm';
 export type Theme = 'light' | 'dark';
-export type RouteId = 'home' | 'about' | 'braces' | 'dentist';
+export type RouteId = 'home' | 'about' | 'treatments' | 'braces' | 'guide' | 'dentist' | 'contact';
 export type ServiceId = 'scaling' | 'braces' | 'wisdom' | 'checkup';
 export type CareTab = 'single' | 'plans';
 
