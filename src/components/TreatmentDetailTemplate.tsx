@@ -5,7 +5,9 @@ import { FaqAccordion } from './FaqAccordion';
 import { ProcessTimeline } from './ProcessTimeline';
 import { ResponsivePhoto } from './ResponsivePhoto';
 import { SectionHeader } from './SectionHeader';
-import { buildWhatsAppUrl, PHOTOS } from '../lib/clinic';
+import { WhatsAppIcon } from './WhatsAppIcon';
+import { trackConversionEvent } from '../lib/analytics';
+import { buildGeneralWhatsAppEnquiryUrl, buildWhatsAppUrl, PHOTOS } from '../lib/clinic';
 import { buildPath } from '../lib/routing';
 import type { BookingRequestOptions, Lang, ServiceId } from '../types/site';
 import type { TreatmentDetailData } from '../types/treatment';
@@ -67,13 +69,20 @@ export function TreatmentDetailTemplate({
 
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-[var(--ink-body)]">{data.hero.subtitle}</p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <button type="button" onClick={openTreatmentBooking} className="btn-indigo">
                 <span>{data.hero.primaryCta}</span>
                 <ArrowUpRight size={17} className="arrow-diag" />
               </button>
-              <a href="#treatment-process" className="btn-outline">
-                <span>{data.hero.secondaryCta}</span>
+              <a
+                href={buildGeneralWhatsAppEnquiryUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackConversionEvent('whatsapp_enquiry_click', 'treatment_detail')}
+                className="btn-outline"
+              >
+                <WhatsAppIcon size={16} className="text-[var(--brand-text)] flex-none" />
+                <span>{lang === 'bm' ? 'Tanya di WhatsApp' : 'Chat on WhatsApp'}</span>
               </a>
             </div>
 

@@ -12,8 +12,10 @@ import {
 import { FindYourCareSection } from '../components/FindYourCareSection';
 import { MeetDentistSection } from '../components/MeetDentistSection';
 import { ResponsivePhoto } from '../components/ResponsivePhoto';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { COPY } from '../data/homeCopy';
-import { CLINIC, PHOTOS } from '../lib/clinic';
+import { trackConversionEvent } from '../lib/analytics';
+import { buildGeneralWhatsAppEnquiryUrl, CLINIC, PHOTOS } from '../lib/clinic';
 import { buildPath } from '../lib/routing';
 import type { BookingRequestOptions, DayInfo, Lang, ServiceId } from '../types/site';
 
@@ -199,6 +201,8 @@ export function HomePage({
   const treatmentsHref = buildPath('treatments', lang);
   const bracesDetailHref = buildPath('braces', lang);
   const contactHref = buildPath('contact', lang);
+  const generalWhatsAppHref = buildGeneralWhatsAppEnquiryUrl(lang);
+  const whatsAppCtaLabel = isBm ? 'Tanya di WhatsApp' : 'Chat on WhatsApp';
 
   const liveStatusText = dayInfo.isOpen
     ? t.hero.openNow
@@ -219,7 +223,7 @@ export function HomePage({
          ==================================================================== */}
       <section
         id="hero"
-        className={`mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-12 sm:pt-10 sm:pb-16${heroAnimate ? ' hero-enter' : ''}`}
+        className={`mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-10 sm:pt-10 sm:pb-16${heroAnimate ? ' hero-enter' : ''}`}
       >
         <div className="mx-auto max-w-4xl text-center">
           <div className="hero-stagger flex flex-wrap items-center justify-center gap-2" style={{ ['--i' as string]: 0 }}>
@@ -263,19 +267,22 @@ export function HomePage({
           </p>
 
           <div
-            className="hero-stagger mt-7 flex flex-wrap items-center justify-center gap-3.5"
+            className="hero-stagger mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-3.5 max-w-sm sm:max-w-none mx-auto"
             style={{ ['--i' as string]: 5 }}
           >
-            <button type="button" onClick={() => onOpenBooking({ service: 'scaling' })} className="btn-indigo">
+            <button type="button" onClick={() => onOpenBooking({ service: 'scaling' })} className="btn-indigo w-full sm:w-auto">
               <span>{t.hero.primaryCta}</span>
               <ArrowUpRight size={17} className="arrow-diag" />
             </button>
             <a
-              href={treatmentsHref}
-              onClick={(e) => handleLinkClick(e, treatmentsHref)}
-              className="btn-outline"
+              href={generalWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackConversionEvent('whatsapp_enquiry_click', 'hero')}
+              className="btn-outline w-full sm:w-auto"
             >
-              <span>{t.hero.secondaryCta}</span>
+              <WhatsAppIcon size={17} className="text-[var(--brand-text)] flex-none" />
+              <span>{whatsAppCtaLabel}</span>
             </a>
           </div>
         </div>

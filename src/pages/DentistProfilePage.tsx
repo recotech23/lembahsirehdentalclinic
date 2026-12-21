@@ -3,7 +3,10 @@ import { BookingCtaBanner } from '../components/BookingCtaBanner';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DoctorPortraitPlaceholder } from '../components/MeetDentistSection';
 import { SectionHeader } from '../components/SectionHeader';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { DENTIST_COPY, DR_YINNIE } from '../data/dentistProfile';
+import { trackConversionEvent } from '../lib/analytics';
+import { buildGeneralWhatsAppEnquiryUrl } from '../lib/clinic';
 import { buildPath } from '../lib/routing';
 import type { BookingRequestOptions, Lang } from '../types/site';
 
@@ -66,7 +69,7 @@ export function DentistProfilePage({
               ))}
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
@@ -80,6 +83,17 @@ export function DentistProfilePage({
                 <span>{p.primaryCta}</span>
                 <ArrowUpRight size={17} className="arrow-diag" />
               </button>
+
+              <a
+                href={buildGeneralWhatsAppEnquiryUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackConversionEvent('whatsapp_enquiry_click', 'dentist_profile')}
+                className="btn-outline"
+              >
+                <WhatsAppIcon size={16} className="text-[var(--brand-text)] flex-none" />
+                <span>{lang === 'bm' ? 'Tanya di WhatsApp' : 'Chat on WhatsApp'}</span>
+              </a>
 
               <a
                 href={DR_YINNIE.instagramUrl}

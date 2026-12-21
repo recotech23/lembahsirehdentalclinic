@@ -8,6 +8,7 @@ import { getRouteSeoMeta } from './data/seo';
 import { BRACES_TREATMENT } from './data/treatments/braces';
 import { ABOUT_COPY } from './data/aboutData';
 import { DENTIST_COPY } from './data/dentistProfile';
+import { trackConversionEvent } from './lib/analytics';
 import { CLINIC, DEFAULT_SSR_DAY_INFO, getMalaysiaDayInfo } from './lib/clinic';
 import { buildPath, getEquivalentLangPath, parseRoute } from './lib/routing';
 import { AboutPage } from './pages/AboutPage';
@@ -303,8 +304,9 @@ export default function App({
       setModalContextNote(options?.contextNote ?? (options?.service ? undefined : defaults.contextNote));
       setModalOpen(true);
       setMobileMenuOpen(false);
+      trackConversionEvent('booking_modal_open', route);
     },
-    [getDefaultBookingOptions]
+    [getDefaultBookingOptions, route]
   );
 
   return (

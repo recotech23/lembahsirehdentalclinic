@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Sparkles, X } from 'lucide-react';
 import { COPY } from '../data/homeCopy';
+import { trackConversionEvent } from '../lib/analytics';
 import {
   BOOKING_LEAD_BUFFER_MIN,
   buildWhatsAppUrl,
@@ -185,6 +186,7 @@ export function BookingModal({
         ? `Salam Klinik Gigi Lembah Sireh, saya ingin membuat pertanyaan slot temujanji:\n\nNama: ${patientName.trim()}\nRawatan: ${chosenServiceTitle}\nHari pilihan: ${selectedDay}\nMasa pilihan: ${selectedTime}${noteLine}\n\nMohon maklumkan kekosongan slot. Terima kasih!`
         : `Hi Lembah Sireh Dental Clinic, I'd like to request an appointment slot:\n\nName: ${patientName.trim()}\nTreatment focus: ${chosenServiceTitle}\nPreferred day: ${selectedDay}\nPreferred time: ${selectedTime}${noteLine}\n\nPlease let me know if this slot is available. Thank you!`;
 
+    trackConversionEvent('booking_request_click', 'booking_modal');
     window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
     onClose();
   };

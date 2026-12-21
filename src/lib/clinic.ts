@@ -155,3 +155,12 @@ export function getUpcomingDays(lang: Lang, currentMinutes: number): UpcomingDay
 export function buildWhatsAppUrl(message: string): string {
   return `${WA_BASE}${encodeURIComponent(message)}`;
 }
+
+export const GENERAL_WHATSAPP_ENQUIRY_TEXT: Record<Lang, string> = {
+  en: 'Hi, I would like to enquire about your dental services.',
+  bm: 'Hai, saya ingin bertanya tentang perkhidmatan pergigian klinik anda.',
+};
+
+export function buildGeneralWhatsAppEnquiryUrl(lang: Lang): string {
+  return buildWhatsAppUrl(GENERAL_WHATSAPP_ENQUIRY_TEXT[lang]);
+}
