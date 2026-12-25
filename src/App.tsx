@@ -10,7 +10,9 @@ import { ABOUT_COPY } from './data/aboutData';
 import { DENTIST_COPY } from './data/dentistProfile';
 import { trackConversionEvent } from './lib/analytics';
 import { CLINIC, DEFAULT_SSR_DAY_INFO, getMalaysiaDayInfo } from './lib/clinic';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildPath, getEquivalentLangPath, parseRoute } from './lib/routing';
+import { initSmoothScroll, scrollToPosition, setSmoothScrollPaused } from './lib/smoothScroll';
 import { AboutPage } from './pages/AboutPage';
 import { BracesPage } from './pages/BracesPage';
 import { ContactPage } from './pages/ContactPage';
@@ -118,12 +120,29 @@ export default function App({
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Desktop smooth scrolling via Lenis (disabled automatically on mobile/touch & reduced-motion)
+  useEffect(() => {
+    return initSmoothScroll();
+  }, []);
+
+  // Pause smooth scroll while modal or mobile drawer is open
+  useEffect(() => {
+    setSmoothScrollPaused(modalOpen || mobileMenuOpen);
+  }, [modalOpen, mobileMenuOpen]);
+
+  // Refresh ScrollTrigger layout metrics when route or language changes
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [route, lang]);
+
   // Scroll to target anchor after route changes (or scroll to top when switching pages without hash)
   const scrollToHash = useCallback((hashId: string) => {
     const target = document.getElementById(hashId);
     if (!target) return false;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+    scrollToPosition(target, { offset: -80 });
     return true;
   }, []);
 
@@ -231,8 +250,7 @@ export default function App({
         if (hash) {
           scrollToHash(hash);
         } else {
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+          scrollToPosition(0);
         }
         return;
       }
@@ -245,7 +263,7 @@ export default function App({
       setRoute(parsed.route);
 
       if (!hash) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        scrollToPosition(0, { immediate: true });
       }
     },
     [route, lang, scrollToHash]

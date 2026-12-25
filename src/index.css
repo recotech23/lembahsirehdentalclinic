@@ -154,6 +154,23 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -732,6 +749,56 @@ html.js-reveal [data-reveal].is-visible {
     transform var(--dur-component) var(--ease-calm),
     opacity var(--dur-component) var(--ease-calm),
     visibility 0s linear 0s;
+}
+
+/* V2 Editorial Seamless Canvas Veils (Light & Dark Mode Harmonized) */
+.v2-hero-veil {
+  background: linear-gradient(
+    90deg,
+    var(--canvas) 0%,
+    var(--canvas) 31%,
+    color-mix(in srgb, var(--canvas) 84%, transparent) 47%,
+    color-mix(in srgb, var(--canvas) 32%, transparent) 63%,
+    color-mix(in srgb, var(--canvas) 6%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.v2-hero-bottom-fade {
+  background: linear-gradient(
+    to top,
+    var(--canvas) 0%,
+    color-mix(in srgb, var(--canvas) 55%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+.v2-journey-veil {
+  background: linear-gradient(
+    90deg,
+    var(--canvas) 0%,
+    var(--canvas) 40%,
+    color-mix(in srgb, var(--canvas) 92%, transparent) 52%,
+    color-mix(in srgb, var(--canvas) 46%, transparent) 66%,
+    color-mix(in srgb, var(--canvas) 10%, transparent) 82%,
+    transparent 100%
+  );
+}
+
+.v2-photo-scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(29, 26, 39, 0.24) 0%,
+    transparent 100%
+  );
+}
+
+html[data-theme='dark'] .v2-photo-scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(11, 9, 16, 0.48) 0%,
+    transparent 100%
+  );
 }
 
 /* Respect Reduced Motion */

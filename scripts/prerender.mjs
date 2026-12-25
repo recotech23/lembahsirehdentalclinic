@@ -8,9 +8,13 @@ const ssrEntryPath = path.resolve(rootDir, '.prerender-tmp/entry-server.js');
 const indexHtmlPath = path.resolve(distDir, 'index.html');
 
 // Set SITE_URL=https://yourdomain.com and ALLOW_INDEX=true ONLY on final production launch.
-// Staging builds remain non-indexable by default.
-const siteUrl = (process.env.SITE_URL || 'https://stagingdentalclinic.fyxedlab.com').replace(/\/+$/, '');
-const isStagingHost = siteUrl.includes('staging') || siteUrl.includes('localhost');
+// Staging V2 builds default to stagingdentalclinic-v2.fyxedlab.com and remain strictly non-indexable.
+const siteUrl = (process.env.SITE_URL || 'https://stagingdentalclinic-v2.fyxedlab.com').replace(/\/+$/, '');
+const isStagingHost =
+  siteUrl.includes('staging') ||
+  siteUrl.includes('localhost') ||
+  siteUrl.includes('pages.dev') ||
+  siteUrl.includes('workers.dev');
 const allowIndex = process.env.ALLOW_INDEX === 'true' && !isStagingHost && process.env.NOINDEX !== 'true';
 const noIndex = !allowIndex;
 const buildDate = new Date().toISOString().slice(0, 10);

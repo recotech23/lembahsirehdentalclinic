@@ -38,8 +38,16 @@ export function BookingModal({
   const [patientName, setPatientName] = useState('');
   const [nameError, setNameError] = useState(false);
   const [comfortNote, setComfortNote] = useState('');
+  const [previewPayload, setPreviewPayload] = useState<{ message: string; url: string } | null>(null);
   const [mounted, setMounted] = useState(open);
   const [visualState, setVisualState] = useState<'open' | 'closed'>('closed');
+
+  const isStagingSandbox = useMemo(() => {
+    if (import.meta.env.VITE_STAGING_V2 === 'true') return true;
+    if (typeof window === 'undefined') return false;
+    const host = window.location.hostname.toLowerCase();
+    return host.includes('staging') || host.includes('pages.dev') || host === 'localhost' || host === '127.0.0.1';
+  }, []);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -76,6 +84,7 @@ export function BookingModal({
     setStep(1);
     setStepDir('forward');
     setNameError(false);
+    setPreviewPayload(null);
     setComfortNote(initialContextNote ?? '');
     const validDay = upcomingDays.find((d) => d.fullLabel === selectedDay && !d.isDisabled) ?? firstOpenDayObj;
     if (validDay && validDay.fullLabel !== selectedDay) {
@@ -187,7 +196,15 @@ export function BookingModal({
         : `Hi Lembah Sireh Dental Clinic, I'd like to request an appointment slot:\n\nName: ${patientName.trim()}\nTreatment focus: ${chosenServiceTitle}\nPreferred day: ${selectedDay}\nPreferred time: ${selectedTime}${noteLine}\n\nPlease let me know if this slot is available. Thank you!`;
 
     trackConversionEvent('booking_request_click', 'booking_modal');
-    window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
+    const waUrl = buildWhatsAppUrl(message);
+
+    // Experimental V2 staging safeguard: never dispatch unreviewed test inquiries directly to live clinic WhatsApp
+    if (isStagingSandbox) {
+      setPreviewPayload({ message, url: waUrl });
+      return;
+    }
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
     onClose();
   };
 
@@ -235,11 +252,51 @@ export function BookingModal({
         <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-lavender)]">
           <div
             className="modal-progress-fill h-full w-full rounded-full bg-[var(--indigo)]"
-            style={{ transform: `scaleX(${step === 1 ? 0.5 : 1})` }}
+            style={{ transform: `scaleX(${previewPayload ? 1 : step === 1 ? 0.5 : 1})` }}
           />
         </div>
 
-        {step === 1 ? (
+        {isStagingSandbox && (
+          <div className="mt-4 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--surface-lavender)] px-4 py-2.5 text-[11px] leading-relaxed text-[var(--brand-text)]">
+            {lang === 'bm'
+              ? 'Pratonton Eksperimen V2 — Borang ini berjalan dalam mod sandbox dan tidak menghantar atau menyimpan data pesakit sebenar.'
+              : 'Experimental V2 Staging Preview — This booking flow runs in preview mode and does not store patient data or trigger live clinic notifications.'}
+          </div>
+        )}
+
+        {previewPayload ? (
+          <div className="modal-step-forward mt-6 space-y-5">
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-lavender)] p-4 sm:p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-text)]">
+                {lang === 'bm' ? 'Pratonton Mesej Pertanyaan (Mod Staging)' : 'Inquiry Preview Ready (Staging Mode)'}
+              </p>
+              <pre className="mt-2.5 whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-[var(--ink-body)]">
+                {previewPayload.message}
+              </pre>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewPayload(null);
+                  onClose();
+                }}
+                className="btn-indigo flex-1"
+              >
+                <span>{lang === 'bm' ? 'Selesai Pratonton' : 'Done'}</span>
+              </button>
+              <a
+                href={previewPayload.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline flex-1 !text-xs sm:!text-sm"
+              >
+                <span>{lang === 'bm' ? 'Buka Pautan WhatsApp' : 'Test WhatsApp Link'}</span>
+                <ArrowUpRight size={15} className="arrow-diag" />
+              </a>
+            </div>
+          </div>
+        ) : step === 1 ? (
           <div key="step-1" className={`${stepDir === 'back' ? 'modal-step-back' : 'modal-step-forward'} mt-6 space-y-6`}>
             {/* Focus selector */}
             <div>
